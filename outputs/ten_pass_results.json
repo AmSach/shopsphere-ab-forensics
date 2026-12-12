@@ -1,0 +1,1234 @@
+{
+  "project": "ShopSphere BrewCraft Kettle A/B Test - 10-Pass Multi-Framing Forensics",
+  "pass_1_baseline": {
+    "pass_number": 1,
+    "level": "Level 1 - Compliance / Textbook Baseline",
+    "thinking_mode": "Exact Specification Verification",
+    "control_rows": 5000,
+    "treatment_rows": 5000,
+    "combined_rows": 10000,
+    "control_unique_visitors": 4200,
+    "treatment_unique_visitors": 4200,
+    "crossover_visitors": 0,
+    "overall_buy_now_visitors": 210,
+    "overall_buy_now_percent": 5.0,
+    "mobile_safari_visitors": 134,
+    "mobile_safari_buy_now": 20,
+    "mobile_safari_percent": 14.93,
+    "other_visitors": 4066,
+    "other_buy_now": 190,
+    "other_percent": 4.67,
+    "percentage_point_diff": 10.25,
+    "relative_rate": 3.19,
+    "fisher_odds_ratio": 3.579,
+    "fisher_p_value": 7.886457592435433e-06,
+    "variant_guardrails": {
+      "control": {
+        "requests": 5000,
+        "success_rate": 0.963,
+        "median_seconds": 0.075,
+        "p95_seconds": 0.172
+      },
+      "treatment": {
+        "requests": 5000,
+        "success_rate": 0.9612,
+        "median_seconds": 0.08,
+        "p95_seconds": 0.2001
+      }
+    }
+  },
+  "pass_2_forensics": {
+    "pass_number": 2,
+    "level": "Level 2 - Forensic Data Engineering",
+    "thinking_mode": "Adversarial Log & Session Forensics",
+    "unparsed_lines": {
+      "control": 0,
+      "treatment": 0
+    },
+    "treatment_repeat_visitors": 736,
+    "repeat_click_distribution": {
+      "1": 3464,
+      "2": 674,
+      "3": 60,
+      "4": 2
+    },
+    "repeat_visitors_who_switched_cta": 0,
+    "repeat_visitors_starting_with_error": 26,
+    "median_repeat_gap_days": 9.3,
+    "click_level_buy_now_percent": 5.0,
+    "visitor_level_buy_now_percent": 5.0,
+    "protocol_mix_pct": {
+      "control|add_to_cart": {
+        "HTTP/1.1": 4.96,
+        "HTTP/2.0": 87.92,
+        "HTTP/3.0": 7.12
+      },
+      "treatment|add_to_cart": {
+        "HTTP/1.1": 4.97,
+        "HTTP/2.0": 87.75,
+        "HTTP/3.0": 7.28
+      },
+      "treatment|buy_now": {
+        "HTTP/1.1": 4.8,
+        "HTTP/2.0": 91.2,
+        "HTTP/3.0": 4.0
+      }
+    },
+    "ipv6_buy_now_summary": {
+      "false": {
+        "count": 3873,
+        "sum": 194,
+        "rate_pct": 5.01
+      },
+      "true": {
+        "count": 327,
+        "sum": 16,
+        "rate_pct": 4.89
+      }
+    }
+  },
+  "pass_3_causal": {
+    "pass_number": 3,
+    "level": "Level 3 - Causal Inference & Confounder Dissection",
+    "thinking_mode": "Natural Experiment & Sensitivity Analysis",
+    "within_ios_natural_experiment": {
+      "ios_safari_visitors": 134,
+      "ios_safari_buy_now": 20,
+      "ios_safari_percent": 14.93,
+      "ios_chrome_visitors": 140,
+      "ios_chrome_buy_now": 6,
+      "ios_chrome_percent": 4.29,
+      "within_ios_pp_diff": 10.64,
+      "within_ios_relative_risk": 3.48,
+      "within_ios_odds_ratio": 3.918,
+      "within_ios_fisher_p": 0.0033489341472109236,
+      "within_ios_e_value": 6.42
+    },
+    "overall_safari_e_value": 5.84,
+    "desktop_chrome_by_os": {
+      "Linux": {
+        "visitors": 270,
+        "buy_now": 15,
+        "rate_pct": 5.56
+      },
+      "Windows": {
+        "visitors": 244,
+        "buy_now": 4,
+        "rate_pct": 1.64
+      },
+      "macOS": {
+        "visitors": 250,
+        "buy_now": 16,
+        "rate_pct": 6.4
+      }
+    },
+    "windows_desktop_chrome_fisher_or": 1.0,
+    "windows_desktop_chrome_fisher_p": 1.0,
+    "full_segment_table": [
+      {
+        "operating_system": "Android",
+        "device": "mobile",
+        "browser": "brave",
+        "visitors": 10,
+        "buy_now": 0,
+        "rate_pct": 0.0,
+        "wilson_low_pct": 0.0,
+        "wilson_high_pct": 27.75
+      },
+      {
+        "operating_system": "Android",
+        "device": "mobile",
+        "browser": "chrome",
+        "visitors": 2821,
+        "buy_now": 137,
+        "rate_pct": 4.86,
+        "wilson_low_pct": 4.12,
+        "wilson_high_pct": 5.71
+      },
+      {
+        "operating_system": "Android",
+        "device": "mobile",
+        "browser": "opera",
+        "visitors": 164,
+        "buy_now": 7,
+        "rate_pct": 4.27,
+        "wilson_low_pct": 2.08,
+        "wilson_high_pct": 8.55
+      },
+      {
+        "operating_system": "Android",
+        "device": "mobile",
+        "browser": "other",
+        "visitors": 16,
+        "buy_now": 0,
+        "rate_pct": 0.0,
+        "wilson_low_pct": 0.0,
+        "wilson_high_pct": 19.36
+      },
+      {
+        "operating_system": "Android",
+        "device": "mobile",
+        "browser": "samsung_internet",
+        "visitors": 19,
+        "buy_now": 1,
+        "rate_pct": 5.26,
+        "wilson_low_pct": 0.94,
+        "wilson_high_pct": 24.64
+      },
+      {
+        "operating_system": "Android",
+        "device": "mobile",
+        "browser": "uc_browser",
+        "visitors": 56,
+        "buy_now": 3,
+        "rate_pct": 5.36,
+        "wilson_low_pct": 1.84,
+        "wilson_high_pct": 14.61
+      },
+      {
+        "operating_system": "Linux",
+        "device": "desktop",
+        "browser": "chrome",
+        "visitors": 270,
+        "buy_now": 15,
+        "rate_pct": 5.56,
+        "wilson_low_pct": 3.4,
+        "wilson_high_pct": 8.96
+      },
+      {
+        "operating_system": "Linux",
+        "device": "desktop",
+        "browser": "firefox",
+        "visitors": 7,
+        "buy_now": 0,
+        "rate_pct": 0.0,
+        "wilson_low_pct": 0.0,
+        "wilson_high_pct": 35.43
+      },
+      {
+        "operating_system": "Linux",
+        "device": "desktop",
+        "browser": "opera",
+        "visitors": 7,
+        "buy_now": 0,
+        "rate_pct": 0.0,
+        "wilson_low_pct": 0.0,
+        "wilson_high_pct": 35.43
+      },
+      {
+        "operating_system": "Linux",
+        "device": "desktop",
+        "browser": "samsung_internet",
+        "visitors": 5,
+        "buy_now": 0,
+        "rate_pct": 0.0,
+        "wilson_low_pct": 0.0,
+        "wilson_high_pct": 43.45
+      },
+      {
+        "operating_system": "Windows",
+        "device": "desktop",
+        "browser": "chrome",
+        "visitors": 244,
+        "buy_now": 4,
+        "rate_pct": 1.64,
+        "wilson_low_pct": 0.64,
+        "wilson_high_pct": 4.14
+      },
+      {
+        "operating_system": "Windows",
+        "device": "desktop",
+        "browser": "edge",
+        "visitors": 27,
+        "buy_now": 0,
+        "rate_pct": 0.0,
+        "wilson_low_pct": 0.0,
+        "wilson_high_pct": 12.46
+      },
+      {
+        "operating_system": "Windows",
+        "device": "desktop",
+        "browser": "firefox",
+        "visitors": 10,
+        "buy_now": 0,
+        "rate_pct": 0.0,
+        "wilson_low_pct": 0.0,
+        "wilson_high_pct": 27.75
+      },
+      {
+        "operating_system": "Windows",
+        "device": "desktop",
+        "browser": "opera",
+        "visitors": 11,
+        "buy_now": 1,
+        "rate_pct": 9.09,
+        "wilson_low_pct": 1.62,
+        "wilson_high_pct": 37.74
+      },
+      {
+        "operating_system": "Windows",
+        "device": "desktop",
+        "browser": "other",
+        "visitors": 1,
+        "buy_now": 0,
+        "rate_pct": 0.0,
+        "wilson_low_pct": 0.0,
+        "wilson_high_pct": 79.35
+      },
+      {
+        "operating_system": "iOS",
+        "device": "mobile",
+        "browser": "chrome",
+        "visitors": 140,
+        "buy_now": 6,
+        "rate_pct": 4.29,
+        "wilson_low_pct": 1.98,
+        "wilson_high_pct": 9.03
+      },
+      {
+        "operating_system": "iOS",
+        "device": "mobile",
+        "browser": "safari",
+        "visitors": 134,
+        "buy_now": 20,
+        "rate_pct": 14.93,
+        "wilson_low_pct": 9.87,
+        "wilson_high_pct": 21.93
+      },
+      {
+        "operating_system": "macOS",
+        "device": "desktop",
+        "browser": "chrome",
+        "visitors": 250,
+        "buy_now": 16,
+        "rate_pct": 6.4,
+        "wilson_low_pct": 3.98,
+        "wilson_high_pct": 10.14
+      },
+      {
+        "operating_system": "macOS",
+        "device": "desktop",
+        "browser": "other",
+        "visitors": 3,
+        "buy_now": 0,
+        "rate_pct": 0.0,
+        "wilson_low_pct": 0.0,
+        "wilson_high_pct": 56.15
+      },
+      {
+        "operating_system": "macOS",
+        "device": "desktop",
+        "browser": "safari",
+        "visitors": 5,
+        "buy_now": 0,
+        "rate_pct": 0.0,
+        "wilson_low_pct": 0.0,
+        "wilson_high_pct": 43.45
+      }
+    ]
+  },
+  "pass_4_sre_latency": {
+    "pass_number": 4,
+    "level": "Level 4 - Systems & SRE Latency Forensics",
+    "thinking_mode": "Endpoint Tail-Latency & Reliability Engineering",
+    "endpoint_latency": {
+      "control|add_to_cart": {
+        "requests": 5000,
+        "mean_s": 0.0991,
+        "median_s": 0.075,
+        "p90_s": 0.14,
+        "p95_s": 0.172,
+        "p99_s": 0.9098,
+        "max_s": 2.589,
+        "slow_gt_500ms": 53
+      },
+      "treatment|add_to_cart": {
+        "requests": 4750,
+        "mean_s": 0.1202,
+        "median_s": 0.077,
+        "p90_s": 0.152,
+        "p95_s": 0.19,
+        "p99_s": 1.786,
+        "max_s": 2.886,
+        "slow_gt_500ms": 101
+      },
+      "treatment|buy_now": {
+        "requests": 250,
+        "mean_s": 0.1975,
+        "median_s": 0.149,
+        "p90_s": 0.2192,
+        "p95_s": 0.2661,
+        "p99_s": 1.5817,
+        "max_s": 4.741,
+        "slow_gt_500ms": 5
+      }
+    },
+    "buy_now_vs_atc_median_ratio": 1.94,
+    "buy_now_vs_atc_mwu_stat": 1017757.5,
+    "buy_now_vs_atc_mwu_p": 5.3807076325889385e-81,
+    "control_slow_gt_500ms": 53,
+    "treatment_slow_gt_500ms": 106,
+    "slow_incident_ratio": 2.0,
+    "slow_incident_chi2_p": 3.223845679298087e-05,
+    "top_slow_incident_days": [
+      {
+        "ist_date": "2026-08-19",
+        "control": 6,
+        "treatment": 9,
+        "total_slow": 15
+      },
+      {
+        "ist_date": "2026-08-18",
+        "control": 5,
+        "treatment": 8,
+        "total_slow": 13
+      },
+      {
+        "ist_date": "2026-08-08",
+        "control": 3,
+        "treatment": 6,
+        "total_slow": 9
+      },
+      {
+        "ist_date": "2026-08-12",
+        "control": 3,
+        "treatment": 6,
+        "total_slow": 9
+      },
+      {
+        "ist_date": "2026-08-16",
+        "control": 4,
+        "treatment": 5,
+        "total_slow": 9
+      }
+    ],
+    "error_taxonomy": {
+      "control|add_to_cart": {
+        "201": 4815,
+        "400": 43,
+        "409": 70,
+        "429": 19,
+        "500": 40,
+        "502": 13
+      },
+      "treatment|add_to_cart": {
+        "201": 4563,
+        "400": 41,
+        "409": 78,
+        "429": 18,
+        "500": 27,
+        "502": 23
+      },
+      "treatment|buy_now": {
+        "201": 243,
+        "400": 1,
+        "409": 2,
+        "429": 0,
+        "500": 1,
+        "502": 3
+      }
+    }
+  },
+  "pass_5_bayesian": {
+    "pass_number": 5,
+    "level": "Level 5 - Bayesian & Hierarchical Empirical Bayes",
+    "thinking_mode": "Posterior Uncertainty & Small-Sample Shrinkage",
+    "n_monte_carlo_draws": 100000,
+    "safari_posterior_mean_pct": 15.44,
+    "safari_ci95_pct": [
+      9.89,
+      21.91
+    ],
+    "other_posterior_mean_pct": 4.7,
+    "other_ci95_pct": [
+      4.07,
+      5.37
+    ],
+    "diff_pp_posterior_mean": 10.75,
+    "diff_pp_ci95": [
+      5.16,
+      17.25
+    ],
+    "rr_posterior_median": 3.26,
+    "rr_ci95": [
+      2.07,
+      4.81
+    ],
+    "prob_safari_gt_other": 0.99999,
+    "prob_lift_gt_2pp_rope": 0.99968,
+    "prob_lift_gt_5pp": 0.97856,
+    "empirical_bayes_segments": [
+      {
+        "segment": "mobile | safari",
+        "visitors": 134,
+        "buy_now": 20,
+        "raw_rate_pct": 14.93,
+        "eb_shrunk_pct": 12.64,
+        "eb_ci95_low_pct": 8.14,
+        "eb_ci95_high_pct": 17.96
+      },
+      {
+        "segment": "mobile | uc_browser",
+        "visitors": 56,
+        "buy_now": 3,
+        "raw_rate_pct": 5.36,
+        "eb_shrunk_pct": 5.21,
+        "eb_ci95_low_pct": 1.73,
+        "eb_ci95_high_pct": 10.43
+      },
+      {
+        "segment": "desktop | opera",
+        "visitors": 18,
+        "buy_now": 1,
+        "raw_rate_pct": 5.56,
+        "eb_shrunk_pct": 5.17,
+        "eb_ci95_low_pct": 1.1,
+        "eb_ci95_high_pct": 12.11
+      },
+      {
+        "segment": "mobile | samsung_internet",
+        "visitors": 19,
+        "buy_now": 1,
+        "raw_rate_pct": 5.26,
+        "eb_shrunk_pct": 5.08,
+        "eb_ci95_low_pct": 1.08,
+        "eb_ci95_high_pct": 11.91
+      },
+      {
+        "segment": "mobile | chrome",
+        "visitors": 2961,
+        "buy_now": 143,
+        "raw_rate_pct": 4.83,
+        "eb_shrunk_pct": 4.83,
+        "eb_ci95_low_pct": 4.09,
+        "eb_ci95_high_pct": 5.63
+      },
+      {
+        "segment": "desktop | chrome",
+        "visitors": 764,
+        "buy_now": 35,
+        "raw_rate_pct": 4.58,
+        "eb_shrunk_pct": 4.6,
+        "eb_ci95_low_pct": 3.26,
+        "eb_ci95_high_pct": 6.15
+      },
+      {
+        "segment": "desktop | other",
+        "visitors": 4,
+        "buy_now": 0,
+        "raw_rate_pct": 0.0,
+        "eb_shrunk_pct": 4.55,
+        "eb_ci95_low_pct": 0.57,
+        "eb_ci95_high_pct": 12.29
+      },
+      {
+        "segment": "desktop | safari",
+        "visitors": 5,
+        "buy_now": 0,
+        "raw_rate_pct": 0.0,
+        "eb_shrunk_pct": 4.44,
+        "eb_ci95_low_pct": 0.56,
+        "eb_ci95_high_pct": 12.02
+      },
+      {
+        "segment": "desktop | samsung_internet",
+        "visitors": 5,
+        "buy_now": 0,
+        "raw_rate_pct": 0.0,
+        "eb_shrunk_pct": 4.44,
+        "eb_ci95_low_pct": 0.56,
+        "eb_ci95_high_pct": 12.02
+      },
+      {
+        "segment": "mobile | opera",
+        "visitors": 164,
+        "buy_now": 7,
+        "raw_rate_pct": 4.27,
+        "eb_shrunk_pct": 4.41,
+        "eb_ci95_low_pct": 2.05,
+        "eb_ci95_high_pct": 7.62
+      },
+      {
+        "segment": "mobile | brave",
+        "visitors": 10,
+        "buy_now": 0,
+        "raw_rate_pct": 0.0,
+        "eb_shrunk_pct": 4.0,
+        "eb_ci95_low_pct": 0.5,
+        "eb_ci95_high_pct": 10.85
+      },
+      {
+        "segment": "mobile | other",
+        "visitors": 16,
+        "buy_now": 0,
+        "raw_rate_pct": 0.0,
+        "eb_shrunk_pct": 3.57,
+        "eb_ci95_low_pct": 0.44,
+        "eb_ci95_high_pct": 9.72
+      },
+      {
+        "segment": "desktop | firefox",
+        "visitors": 17,
+        "buy_now": 0,
+        "raw_rate_pct": 0.0,
+        "eb_shrunk_pct": 3.51,
+        "eb_ci95_low_pct": 0.44,
+        "eb_ci95_high_pct": 9.55
+      },
+      {
+        "segment": "desktop | edge",
+        "visitors": 27,
+        "buy_now": 0,
+        "raw_rate_pct": 0.0,
+        "eb_shrunk_pct": 2.99,
+        "eb_ci95_low_pct": 0.37,
+        "eb_ci95_high_pct": 8.16
+      }
+    ]
+  },
+  "pass_6_ml_leakage": {
+    "pass_number": 6,
+    "level": "Level 6 - Predictive ML Benchmark & Target Leakage Forensics",
+    "thinking_mode": "Causal Feature Boundaries & Model Selection Discipline",
+    "benchmark_table": [
+      {
+        "model": "Logistic Regression (Mobile Safari only)",
+        "feature_set": "Pre-click (causal-safe)",
+        "oof_roc_auc": 0.5257,
+        "oof_brier_score": 0.0472,
+        "min_pred_prob": 0.0467,
+        "max_pred_prob": 0.1482
+      },
+      {
+        "model": "Logistic Regression (L2, pre-click)",
+        "feature_set": "Pre-click (causal-safe)",
+        "oof_roc_auc": 0.5625,
+        "oof_brier_score": 0.04727,
+        "min_pred_prob": 0.0077,
+        "max_pred_prob": 0.1885
+      },
+      {
+        "model": "XGBoost (pre-click, depth=3)",
+        "feature_set": "Pre-click (causal-safe)",
+        "oof_roc_auc": 0.553,
+        "oof_brier_score": 0.0479,
+        "min_pred_prob": 0.0085,
+        "max_pred_prob": 0.3802
+      },
+      {
+        "model": "Neural Net MLP (32-16, pre-click)",
+        "feature_set": "Pre-click (causal-safe)",
+        "oof_roc_auc": 0.537,
+        "oof_brier_score": 0.12367,
+        "min_pred_prob": 0.0941,
+        "max_pred_prob": 0.4483
+      },
+      {
+        "model": "XGBoost (LEAKED: adds request_time)",
+        "feature_set": "Post-click LEAKED (INVALID)",
+        "oof_roc_auc": 0.8592,
+        "oof_brier_score": 0.04287,
+        "min_pred_prob": 0.0006,
+        "max_pred_prob": 0.5781
+      }
+    ],
+    "ols_linear_regression_diagnostics": {
+      "oof_roc_auc": 0.5558,
+      "negative_probability_predictions": 57,
+      "min_predicted_value": -0.0401,
+      "max_predicted_value": 0.1781
+    },
+    "top_positive_odds_ratios": [
+      {
+        "feature": "browser_safari",
+        "log_odds": 0.932,
+        "odds_ratio": 2.539
+      },
+      {
+        "feature": "operating_system_macOS",
+        "log_odds": 0.346,
+        "odds_ratio": 1.413
+      },
+      {
+        "feature": "protocol_HTTP/1.1",
+        "log_odds": 0.236,
+        "odds_ratio": 1.266
+      },
+      {
+        "feature": "protocol_HTTP/2.0",
+        "log_odds": 0.222,
+        "odds_ratio": 1.248
+      },
+      {
+        "feature": "operating_system_Linux",
+        "log_odds": 0.207,
+        "odds_ratio": 1.23
+      },
+      {
+        "feature": "ist_hour",
+        "log_odds": 0.173,
+        "odds_ratio": 1.189
+      }
+    ],
+    "top_negative_odds_ratios": [
+      {
+        "feature": "browser_firefox",
+        "log_odds": -0.242,
+        "odds_ratio": 0.785
+      },
+      {
+        "feature": "browser_edge",
+        "log_odds": -0.242,
+        "odds_ratio": 0.785
+      },
+      {
+        "feature": "browser_other",
+        "log_odds": -0.376,
+        "odds_ratio": 0.687
+      },
+      {
+        "feature": "protocol_HTTP/3.0",
+        "log_odds": -0.45,
+        "odds_ratio": 0.638
+      },
+      {
+        "feature": "operating_system_Windows",
+        "log_odds": -0.654,
+        "odds_ratio": 0.52
+      }
+    ]
+  },
+  "pass_7_resampling_power": {
+    "pass_number": 7,
+    "level": "Level 7 - Non-Parametric Resampling, Sequential Peeking & Power",
+    "thinking_mode": "Distribution-Free Inference & Experimental Design",
+    "bootstrap_diff_pp_ci95": [
+      4.43,
+      16.58
+    ],
+    "bootstrap_rr_ci95": [
+      1.92,
+      4.69
+    ],
+    "permutation_p_value": 0.0,
+    "first_day_below_005": "2026-08-02",
+    "daily_trajectory": [
+      {
+        "date": "2026-08-02",
+        "cumulative_visitors": 326,
+        "safari_rate_pct": 22.22,
+        "other_rate_pct": 3.47,
+        "cumulative_fisher_p": 0.045171696226605856
+      },
+      {
+        "date": "2026-08-03",
+        "cumulative_visitors": 498,
+        "safari_rate_pct": 21.43,
+        "other_rate_pct": 3.72,
+        "cumulative_fisher_p": 0.017464670247670795
+      },
+      {
+        "date": "2026-08-04",
+        "cumulative_visitors": 641,
+        "safari_rate_pct": 20.0,
+        "other_rate_pct": 3.99,
+        "cumulative_fisher_p": 0.023891995392832807
+      },
+      {
+        "date": "2026-08-05",
+        "cumulative_visitors": 793,
+        "safari_rate_pct": 23.81,
+        "other_rate_pct": 3.76,
+        "cumulative_fisher_p": 0.0013323636347177812
+      },
+      {
+        "date": "2026-08-06",
+        "cumulative_visitors": 932,
+        "safari_rate_pct": 19.23,
+        "other_rate_pct": 3.86,
+        "cumulative_fisher_p": 0.003817068176167419
+      },
+      {
+        "date": "2026-08-07",
+        "cumulative_visitors": 1074,
+        "safari_rate_pct": 19.35,
+        "other_rate_pct": 3.93,
+        "cumulative_fisher_p": 0.0016285895355537356
+      },
+      {
+        "date": "2026-08-08",
+        "cumulative_visitors": 1213,
+        "safari_rate_pct": 17.14,
+        "other_rate_pct": 4.33,
+        "cumulative_fisher_p": 0.0046339993568895906
+      },
+      {
+        "date": "2026-08-09",
+        "cumulative_visitors": 1360,
+        "safari_rate_pct": 15.0,
+        "other_rate_pct": 4.17,
+        "cumulative_fisher_p": 0.007377367152796985
+      },
+      {
+        "date": "2026-08-10",
+        "cumulative_visitors": 1515,
+        "safari_rate_pct": 13.33,
+        "other_rate_pct": 4.08,
+        "cumulative_fisher_p": 0.011584661143914063
+      },
+      {
+        "date": "2026-08-11",
+        "cumulative_visitors": 1651,
+        "safari_rate_pct": 12.5,
+        "other_rate_pct": 4.3,
+        "cumulative_fisher_p": 0.01926115210344891
+      },
+      {
+        "date": "2026-08-12",
+        "cumulative_visitors": 1821,
+        "safari_rate_pct": 14.29,
+        "other_rate_pct": 4.42,
+        "cumulative_fisher_p": 0.00393993929688442
+      },
+      {
+        "date": "2026-08-13",
+        "cumulative_visitors": 1943,
+        "safari_rate_pct": 14.93,
+        "other_rate_pct": 4.53,
+        "cumulative_fisher_p": 0.001180501367002138
+      },
+      {
+        "date": "2026-08-14",
+        "cumulative_visitors": 2073,
+        "safari_rate_pct": 14.08,
+        "other_rate_pct": 4.7,
+        "cumulative_fisher_p": 0.002305599686132912
+      },
+      {
+        "date": "2026-08-15",
+        "cumulative_visitors": 2199,
+        "safari_rate_pct": 13.16,
+        "other_rate_pct": 4.57,
+        "cumulative_fisher_p": 0.00311315397726507
+      },
+      {
+        "date": "2026-08-16",
+        "cumulative_visitors": 2337,
+        "safari_rate_pct": 13.58,
+        "other_rate_pct": 4.57,
+        "cumulative_fisher_p": 0.0015363290270030037
+      },
+      {
+        "date": "2026-08-17",
+        "cumulative_visitors": 2480,
+        "safari_rate_pct": 15.91,
+        "other_rate_pct": 4.64,
+        "cumulative_fisher_p": 8.776911604375038e-05
+      },
+      {
+        "date": "2026-08-18",
+        "cumulative_visitors": 2631,
+        "safari_rate_pct": 16.13,
+        "other_rate_pct": 4.53,
+        "cumulative_fisher_p": 3.2956603324622196e-05
+      },
+      {
+        "date": "2026-08-19",
+        "cumulative_visitors": 2766,
+        "safari_rate_pct": 15.96,
+        "other_rate_pct": 4.53,
+        "cumulative_fisher_p": 3.622333910771413e-05
+      },
+      {
+        "date": "2026-08-20",
+        "cumulative_visitors": 2901,
+        "safari_rate_pct": 17.35,
+        "other_rate_pct": 4.57,
+        "cumulative_fisher_p": 4.165589725451562e-06
+      },
+      {
+        "date": "2026-08-21",
+        "cumulative_visitors": 3031,
+        "safari_rate_pct": 16.19,
+        "other_rate_pct": 4.68,
+        "cumulative_fisher_p": 1.4083951969812032e-05
+      },
+      {
+        "date": "2026-08-22",
+        "cumulative_visitors": 3152,
+        "safari_rate_pct": 16.51,
+        "other_rate_pct": 4.57,
+        "cumulative_fisher_p": 4.425342107944954e-06
+      },
+      {
+        "date": "2026-08-23",
+        "cumulative_visitors": 3268,
+        "safari_rate_pct": 17.12,
+        "other_rate_pct": 4.59,
+        "cumulative_fisher_p": 1.5298692950600045e-06
+      },
+      {
+        "date": "2026-08-24",
+        "cumulative_visitors": 3384,
+        "safari_rate_pct": 16.1,
+        "other_rate_pct": 4.59,
+        "cumulative_fisher_p": 3.7761954335308023e-06
+      },
+      {
+        "date": "2026-08-25",
+        "cumulative_visitors": 3506,
+        "safari_rate_pct": 15.83,
+        "other_rate_pct": 4.61,
+        "cumulative_fisher_p": 4.947627053419149e-06
+      },
+      {
+        "date": "2026-08-26",
+        "cumulative_visitors": 3606,
+        "safari_rate_pct": 15.7,
+        "other_rate_pct": 4.59,
+        "cumulative_fisher_p": 5.248772273387216e-06
+      },
+      {
+        "date": "2026-08-27",
+        "cumulative_visitors": 3732,
+        "safari_rate_pct": 15.45,
+        "other_rate_pct": 4.63,
+        "cumulative_fisher_p": 7.275432909423839e-06
+      },
+      {
+        "date": "2026-08-28",
+        "cumulative_visitors": 3846,
+        "safari_rate_pct": 15.45,
+        "other_rate_pct": 4.7,
+        "cumulative_fisher_p": 8.816673917112016e-06
+      },
+      {
+        "date": "2026-08-29",
+        "cumulative_visitors": 3959,
+        "safari_rate_pct": 15.75,
+        "other_rate_pct": 4.67,
+        "cumulative_fisher_p": 3.5644388181916354e-06
+      },
+      {
+        "date": "2026-08-30",
+        "cumulative_visitors": 4070,
+        "safari_rate_pct": 15.5,
+        "other_rate_pct": 4.67,
+        "cumulative_fisher_p": 4.436039764950181e-06
+      },
+      {
+        "date": "2026-08-31",
+        "cumulative_visitors": 4200,
+        "safari_rate_pct": 14.93,
+        "other_rate_pct": 4.67,
+        "cumulative_fisher_p": 7.886457592435433e-06
+      }
+    ],
+    "next_experiment_power_grid": [
+      {
+        "baseline_conv_pct": 5.0,
+        "target_rel_lift_pct": 5.0,
+        "required_exposures_per_arm": 122124
+      },
+      {
+        "baseline_conv_pct": 5.0,
+        "target_rel_lift_pct": 10.0,
+        "required_exposures_per_arm": 31234
+      },
+      {
+        "baseline_conv_pct": 5.0,
+        "target_rel_lift_pct": 15.0,
+        "required_exposures_per_arm": 14193
+      },
+      {
+        "baseline_conv_pct": 8.0,
+        "target_rel_lift_pct": 5.0,
+        "required_exposures_per_arm": 73853
+      },
+      {
+        "baseline_conv_pct": 8.0,
+        "target_rel_lift_pct": 10.0,
+        "required_exposures_per_arm": 18872
+      },
+      {
+        "baseline_conv_pct": 8.0,
+        "target_rel_lift_pct": 15.0,
+        "required_exposures_per_arm": 8568
+      },
+      {
+        "baseline_conv_pct": 12.0,
+        "target_rel_lift_pct": 5.0,
+        "required_exposures_per_arm": 47036
+      },
+      {
+        "baseline_conv_pct": 12.0,
+        "target_rel_lift_pct": 10.0,
+        "required_exposures_per_arm": 12004
+      },
+      {
+        "baseline_conv_pct": 12.0,
+        "target_rel_lift_pct": 15.0,
+        "required_exposures_per_arm": 5443
+      }
+    ]
+  },
+  "pass_8_ux_denominator_bounds": {
+    "pass_number": 8,
+    "level": "Level 8 - Behavioral UX & Missing-Denominator Sensitivity Bounds",
+    "thinking_mode": "Product Ergonomics & Mathematical Identifiability",
+    "product_context": {
+      "sku": "BC-K100",
+      "product_name": "BrewCraft Precision Pour-Over Kettle",
+      "price_inr": 4499,
+      "control_ui": "Single yellow Add to Cart CTA",
+      "treatment_ui": "Stacked yellow Add to Cart + orange Buy Now CTA"
+    },
+    "ux_hypotheses_consistent_with_within_ios_data": [
+      "Safari AutoFill / Apple Pay express-checkout familiarity lowers friction on orange Buy Now button.",
+      "iOS Safari bottom URL bar & viewport chrome shifts the stacked orange Buy Now CTA directly into the right-thumb hot zone.",
+      "Windows Desktop Chrome (1.64% Buy Now) reflects multi-tab comparison shopping where Cart acts as a bookmarking basket."
+    ],
+    "denominator_sensitivity_matrix": [
+      {
+        "control_page_views": 25000,
+        "treatment_page_views": 25000,
+        "control_ctr_pct": 16.8,
+        "treatment_ctr_pct": 16.8,
+        "true_lift_pp": 0.0
+      },
+      {
+        "control_page_views": 25000,
+        "treatment_page_views": 40000,
+        "control_ctr_pct": 16.8,
+        "treatment_ctr_pct": 10.5,
+        "true_lift_pp": -6.3
+      },
+      {
+        "control_page_views": 25000,
+        "treatment_page_views": 50000,
+        "control_ctr_pct": 16.8,
+        "treatment_ctr_pct": 8.4,
+        "true_lift_pp": -8.4
+      },
+      {
+        "control_page_views": 25000,
+        "treatment_page_views": 60000,
+        "control_ctr_pct": 16.8,
+        "treatment_ctr_pct": 7.0,
+        "true_lift_pp": -9.8
+      },
+      {
+        "control_page_views": 25000,
+        "treatment_page_views": 80000,
+        "control_ctr_pct": 16.8,
+        "treatment_ctr_pct": 5.25,
+        "true_lift_pp": -11.55
+      },
+      {
+        "control_page_views": 40000,
+        "treatment_page_views": 25000,
+        "control_ctr_pct": 10.5,
+        "treatment_ctr_pct": 16.8,
+        "true_lift_pp": 6.3
+      },
+      {
+        "control_page_views": 40000,
+        "treatment_page_views": 40000,
+        "control_ctr_pct": 10.5,
+        "treatment_ctr_pct": 10.5,
+        "true_lift_pp": 0.0
+      },
+      {
+        "control_page_views": 40000,
+        "treatment_page_views": 50000,
+        "control_ctr_pct": 10.5,
+        "treatment_ctr_pct": 8.4,
+        "true_lift_pp": -2.1
+      },
+      {
+        "control_page_views": 40000,
+        "treatment_page_views": 60000,
+        "control_ctr_pct": 10.5,
+        "treatment_ctr_pct": 7.0,
+        "true_lift_pp": -3.5
+      },
+      {
+        "control_page_views": 40000,
+        "treatment_page_views": 80000,
+        "control_ctr_pct": 10.5,
+        "treatment_ctr_pct": 5.25,
+        "true_lift_pp": -5.25
+      },
+      {
+        "control_page_views": 50000,
+        "treatment_page_views": 25000,
+        "control_ctr_pct": 8.4,
+        "treatment_ctr_pct": 16.8,
+        "true_lift_pp": 8.4
+      },
+      {
+        "control_page_views": 50000,
+        "treatment_page_views": 40000,
+        "control_ctr_pct": 8.4,
+        "treatment_ctr_pct": 10.5,
+        "true_lift_pp": 2.1
+      },
+      {
+        "control_page_views": 50000,
+        "treatment_page_views": 50000,
+        "control_ctr_pct": 8.4,
+        "treatment_ctr_pct": 8.4,
+        "true_lift_pp": 0.0
+      },
+      {
+        "control_page_views": 50000,
+        "treatment_page_views": 60000,
+        "control_ctr_pct": 8.4,
+        "treatment_ctr_pct": 7.0,
+        "true_lift_pp": -1.4
+      },
+      {
+        "control_page_views": 50000,
+        "treatment_page_views": 80000,
+        "control_ctr_pct": 8.4,
+        "treatment_ctr_pct": 5.25,
+        "true_lift_pp": -3.15
+      },
+      {
+        "control_page_views": 60000,
+        "treatment_page_views": 25000,
+        "control_ctr_pct": 7.0,
+        "treatment_ctr_pct": 16.8,
+        "true_lift_pp": 9.8
+      },
+      {
+        "control_page_views": 60000,
+        "treatment_page_views": 40000,
+        "control_ctr_pct": 7.0,
+        "treatment_ctr_pct": 10.5,
+        "true_lift_pp": 3.5
+      },
+      {
+        "control_page_views": 60000,
+        "treatment_page_views": 50000,
+        "control_ctr_pct": 7.0,
+        "treatment_ctr_pct": 8.4,
+        "true_lift_pp": 1.4
+      },
+      {
+        "control_page_views": 60000,
+        "treatment_page_views": 60000,
+        "control_ctr_pct": 7.0,
+        "treatment_ctr_pct": 7.0,
+        "true_lift_pp": 0.0
+      },
+      {
+        "control_page_views": 60000,
+        "treatment_page_views": 80000,
+        "control_ctr_pct": 7.0,
+        "treatment_ctr_pct": 5.25,
+        "true_lift_pp": -1.75
+      },
+      {
+        "control_page_views": 80000,
+        "treatment_page_views": 25000,
+        "control_ctr_pct": 5.25,
+        "treatment_ctr_pct": 16.8,
+        "true_lift_pp": 11.55
+      },
+      {
+        "control_page_views": 80000,
+        "treatment_page_views": 40000,
+        "control_ctr_pct": 5.25,
+        "treatment_ctr_pct": 10.5,
+        "true_lift_pp": 5.25
+      },
+      {
+        "control_page_views": 80000,
+        "treatment_page_views": 50000,
+        "control_ctr_pct": 5.25,
+        "treatment_ctr_pct": 8.4,
+        "true_lift_pp": 3.15
+      },
+      {
+        "control_page_views": 80000,
+        "treatment_page_views": 60000,
+        "control_ctr_pct": 5.25,
+        "treatment_ctr_pct": 7.0,
+        "true_lift_pp": 1.75
+      },
+      {
+        "control_page_views": 80000,
+        "treatment_page_views": 80000,
+        "control_ctr_pct": 5.25,
+        "treatment_ctr_pct": 5.25,
+        "true_lift_pp": 0.0
+      }
+    ]
+  },
+  "pass_9_adversarial_cfo": {
+    "pass_number": 9,
+    "level": "Level 9 - Adversarial CFO & Epistemic Boundary Defense",
+    "thinking_mode": "Adversarial Boardroom Stress-Testing & Governance",
+    "executive_recommendation": "Do NOT roll out Buy Now globally on the basis of click-only logs. Instrument exposure/impression logging and fix the 2.0x Buy Now endpoint latency (median 0.149s vs 0.077s; 2x slow-request spikes > 0.5s), then run a 2-week randomized exposure-tracked A/B test with Mobile Safari pre-registered as the primary heterogeneity stratum.",
+    "epistemic_boundary_statement": "The logs prove button-selection preference conditional on clicking (14.93% Mobile Safari vs 4.67% Other; 14.93% iOS Safari vs 4.29% iOS Chrome) and expose a 2.0x server latency penalty on /api/v1/checkout/buy-now. They CANNOT prove total page conversion lift, incremental orders, or revenue ROI because product-page impressions and completed checkout events are absent.",
+    "go_no_go_kill_gates_for_next_test": [
+      {
+        "gate": "Gate 1: Telemetry Integrity",
+        "metric": "Sample Ratio Mismatch (SRM) chi-square p-value on page-view exposures",
+        "threshold": "p >= 0.01 AND crossover == 0",
+        "action_on_fail": "Halt test immediately; fix bucketing before reading outcomes."
+      },
+      {
+        "gate": "Gate 2: SRE Latency Guardrail",
+        "metric": "/api/v1/checkout/buy-now p95 latency and >0.5s tail rate",
+        "threshold": "p95 <= 0.200s AND >0.5s rate <= 1.2% (matching control baseline 1.06%)",
+        "action_on_fail": "Throttle treatment traffic and profile checkout service before scaling."
+      },
+      {
+        "gate": "Gate 3: True Purchase Conversion",
+        "metric": "Completed orders / exposed visitors (overall and Mobile Safari stratum)",
+        "threshold": "Non-inferior overall (lower 95% CI > -0.20 pp) AND positive net profit after payment fees",
+        "action_on_fail": "Ship Buy Now exclusively to Mobile Safari or sunset feature."
+      }
+    ],
+    "evidence_ledger_summary": [
+      {
+        "claim": "Mobile Safari Buy Now share is 14.93% vs 4.67% for Other visitors.",
+        "epistemic_type": "Fact",
+        "source": "treatment_add_to_cart_buy_now_access.log (first click per visitor, n=4,200)"
+      },
+      {
+        "claim": "Within iOS alone, Safari is 14.93% vs Chrome 4.29% (p=0.0033).",
+        "epistemic_type": "Derived",
+        "source": "Parsed User-Agent OS field + treatment first-click table (n=274 iOS mobile visitors)"
+      },
+      {
+        "claim": "Buy Now endpoint is 1.94x slower at median and treatment doubled >0.5s slow requests (106 vs 53).",
+        "epistemic_type": "Fact",
+        "source": "Nginx rt field across 10,000 requests"
+      },
+      {
+        "claim": "Pre-click ML ceiling is ~0.564 AUC (Logistic Regression); 0.850 AUC in naive XGBoost is pure target leakage.",
+        "epistemic_type": "Derived",
+        "source": "5-fold Stratified CV benchmark in Pass 6"
+      }
+    ],
+    "rubric_8_questions_human_answers": {
+      "Q1_what_one_row_represents": "One row in the raw Nginx log represents a single HTTP POST click request to either the Add to Cart endpoint (/api/v1/cart/items/BC-K100) or the Buy Now endpoint (/api/v1/checkout/buy-now/BC-K100), not a unique visitor and not a product page view.",
+      "Q2_why_5000_clicks_4200_visitors": "Each variant contains 5,000 click requests generated by 4,200 unique visitors because 736 treatment visitors clicked between 2 and 4 times (800 repeat clicks total).",
+      "Q3_why_keep_first_cta_click": "Deduplicating to each visitor's first chronological CTA click aligns the analysis unit with the randomization unit (the visitor), preventing heavy repeat clickers from inflating sample size and violating independence assumptions in Fisher's exact test.",
+      "Q4_overall_treatment_buy_now_pct": "Exactly 210 out of 4,200 treatment visitors chose Buy Now on their first CTA click, which is 5.00% overall.",
+      "Q5_mobile_safari_vs_other": "Mobile Safari visitors chose Buy Now at 14.93% (20 of 134) compared to 4.67% (190 of 4,066) for all other visitors: a +10.26 percentage-point difference and a 3.19x relative rate. Even within iOS phones alone, Safari (14.93%) beats iOS Chrome (4.29%) by 3.48x.",
+      "Q6_what_pvalue_below_005_suggests": "Fisher's exact p-value of 7.9e-6 means that if Mobile Safari and other visitors truly had identical Buy Now rates, observing a gap this extreme by random sampling chance alone would happen less than 8 times in a million. It does not measure business value or prove causation.",
+      "Q7_why_not_proof_safari_caused_it": "Visitors were randomly assigned to control vs treatment pages, not randomly assigned to browsers. Even though our within-iOS check rules out simple iPhone hardware confounding, self-selected Safari users on iOS can still differ in Apple Pay setup, saved payment credentials, or shopping habits.",
+      "Q8_extra_data_needed_for_conversion": "Measuring true product-page conversion requires an impression/exposure log recording every visitor who viewed the control or treatment page (including non-clickers), plus downstream checkout completion and order revenue records linked by visitor_id."
+    }
+  },
+  "pass_10_production_synthesis": {
+    "pass_number": 10,
+    "level": "Level 10 - Production Package, Visual Suite & Colab Master Notebook",
+    "thinking_mode": "Reproducible Software Engineering & Executive Storytelling",
+    "artifacts_root": "E:\\shopsphere-ab-forensics"
+  }
+}
