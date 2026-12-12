@@ -2,7 +2,7 @@
 
 End-to-end Python analysis of 10,000 raw Nginx access-log click requests from an e-commerce product-page A/B test (Control: `Add to Cart` only vs Treatment: `Add to Cart + Buy Now`).
 
-Instead of stopping at a basic bar chart and Fisher's exact test, this project digs into the raw logs, tests causal confounders on the same phone hardware, audits server endpoint latency, benchmarks Logistic Regression vs XGBoost vs CatBoost vs LightGBM vs PyTorch CUDA ResNet, runs a 1,200-epoch grokking stress test, and trains online contextual bandits.
+This repo parses the raw logs, tests causal confounders on the same phone hardware, audits server endpoint latency, benchmarks Logistic Regression, XGBoost, CatBoost, LightGBM, and a PyTorch CUDA ResNet, runs a 1,200-epoch grokking stress test, and trains online contextual bandits.
 
 ## Key Findings (Measured on Real Logs)
 
