@@ -390,6 +390,56 @@ def plot_chart_5_gpu_training(
     return out_path
 
 
+def plot_chart_6_grokking_and_frontier(
+    results_path: Path,
+    output_dir: Path,
+) -> Path:
+    """Chart 6: 1,200-epoch Grokking Stress Test + Bandit Latency-Cost Frontier."""
+    data = json.loads(results_path.read_text(encoding="utf-8"))
+    grok = data["grokking_stress_test"]
+    frontier = pd.DataFrame(data["bandit_cost_frontier"]["frontier"])
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.8), dpi=180)
+    fig.patch.set_facecolor(BG_COLOR)
+
+    # Panel 1: 1,200-epoch Grokking Stress Test (Train vs Val AUC)
+    h_std = pd.DataFrame(grok["histories"]["wd_0.01_standard"])
+    h_heavy = pd.DataFrame(grok["histories"]["wd_0.15_heavy_grokking"])
+    _style_axis(ax1)
+    ax1.plot(h_std["epoch"], h_std["train_auc"], color=ACCENT_SLATE, lw=1.8, ls=":", label="Train AUC (wd=0.01)")
+    ax1.plot(h_heavy["epoch"], h_heavy["train_auc"], color=ACCENT_SKY, lw=2.0, label="Train AUC (wd=0.15)")
+    ax1.plot(h_std["epoch"], h_std["val_auc"], color=ACCENT_AMBER, lw=2.0, label="Val AUC (wd=0.01)")
+    ax1.plot(h_heavy["epoch"], h_heavy["val_auc"], color=ACCENT_ROSE, lw=2.2, label="Val AUC (wd=0.15, heavy)")
+    ax1.axhline(grok["oracle_bayes_val_auc"], color=ACCENT_EMERALD, ls="--", lw=1.3, label=f"Segment Oracle Ceiling ({grok['oracle_bayes_val_auc']:.3f})")
+    ax1.axhline(0.50, color="#475569", ls=":", lw=1.0)
+    ax1.set_ylim(0.44, 1.04)
+    ax1.set_xlabel("Epoch (Full-Batch AdamW on RTX 5070)", color=TEXT_MUTED, fontsize=9.5)
+    ax1.set_ylabel("ROC-AUC", color=TEXT_MUTED, fontsize=9.5)
+    ax1.set_title("1,200-Epoch Grokking Test: Memorization Without Grokking", color=TEXT_PRIMARY, fontsize=11.3, fontweight="bold", loc="left", pad=10)
+    ax1.legend(facecolor=CARD_COLOR, edgecolor="#2a2f3a", labelcolor=TEXT_PRIMARY, fontsize=8.0, loc="center right")
+
+    # Panel 2: Bandit Cost-Sensitivity Frontier
+    _style_axis(ax2)
+    ax2.plot(frontier["lambda_penalty"], frontier["static_treatment"], color=ACCENT_ROSE, lw=2.2, marker="o", ms=5, label="Static 100% Buy Now")
+    ax2.plot(frontier["lambda_penalty"], frontier["thompson_sampling"], color=ACCENT_EMERALD, lw=2.4, marker="o", ms=5.5, label="Thompson Sampling (OS x Browser)")
+    ax2.plot(frontier["lambda_penalty"], frontier["linucb"], color=ACCENT_SKY, lw=2.1, marker="s", ms=4.5, label="LinUCB Bandit")
+    ax2.axhline(0.0, color=ACCENT_SLATE, ls="--", lw=1.2, label="Static Control (0.0)")
+    ax2.axvline(1.0, color=ACCENT_AMBER, ls=":", lw=1.4)
+    ax2.text(1.06, 95, "Crossover (lambda >= 0.5)\nTS beats Static 5.3x at lambda=1.0", color=ACCENT_AMBER, fontsize=8.5,
+             bbox=dict(boxstyle="round,pad=0.35", facecolor=CARD_COLOR, edgecolor=ACCENT_AMBER, lw=0.9))
+    ax2.set_xlabel("Latency Penalty Weight (lambda per second > 100ms)", color=TEXT_MUTED, fontsize=9.5)
+    ax2.set_ylabel("Total Net Utility (Buy Now Clicks - Latency Cost)", color=TEXT_MUTED, fontsize=9.5)
+    ax2.set_title("Bandit Cost Frontier: When Selective Targeting Wins", color=TEXT_PRIMARY, fontsize=11.3, fontweight="bold", loc="left", pad=10)
+    ax2.legend(facecolor=CARD_COLOR, edgecolor="#2a2f3a", labelcolor=TEXT_PRIMARY, fontsize=8.2, loc="lower left")
+
+    fig.suptitle("Why Grokking Fails on Stochastic Clicks & When Bandits Beat Static A/B", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
+    plt.tight_layout(rect=[0, 0, 1, 0.94])
+    out_path = output_dir / "06_grokking_and_bandit_frontier.png"
+    plt.savefig(out_path, dpi=180, facecolor=BG_COLOR)
+    plt.close(fig)
+    return out_path
+
+
 def generate_all_charts(
     datasets: ExperimentDatasets | None = None,
     results: dict[str, Any] | None = None,

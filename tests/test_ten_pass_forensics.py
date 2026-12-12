@@ -84,3 +84,22 @@ def test_gpu_training_results_artifacts() -> None:
     t3 = gpu["track_3_latency_predictor"]
     assert len(t3["latency_regression_benchmark"]) == 4
     assert len(t3["slow_spike_classification_benchmark"]) == 2
+
+
+def test_grokking_frontier_dashboard_and_linkedin_artifacts() -> None:
+    gb_path = Path(PROJECT_ROOT) / "outputs" / "grokking_and_bandit_results.json"
+    assert gb_path.exists()
+    gb = json.loads(gb_path.read_text(encoding="utf-8"))
+    assert gb["hardware"]["device"] == "cuda"
+    assert "RTX 5070" in gb["hardware"]["gpu_name"]
+    assert len(gb["grokking_stress_test"]["histories"]["wd_0.15_heavy_grokking"]) == 120
+    assert len(gb["bandit_cost_frontier"]["frontier"]) == 7
+
+    dash_path = Path(PROJECT_ROOT) / "outputs" / "dashboard.html"
+    post_path = Path(PROJECT_ROOT) / "LINKEDIN_POST.md"
+    readme_path = Path(PROJECT_ROOT) / "README.md"
+    assert dash_path.exists()
+    assert post_path.exists()
+    for doc in [post_path, readme_path]:
+        text = doc.read_text(encoding="utf-8")
+        assert "\u2014" not in text and "\u2013" not in text
