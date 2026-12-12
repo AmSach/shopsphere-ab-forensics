@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -300,6 +301,90 @@ def plot_chart_4_ml_leakage_and_denominator(
     fig.suptitle("ShopSphere ML Check & Missing Page-View Denominator", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     out_path = output_dir / "04_ml_benchmark_leakage_and_denominator_bounds.png"
+    plt.savefig(out_path, dpi=180, facecolor=BG_COLOR)
+    plt.close(fig)
+    return out_path
+
+
+def plot_chart_5_gpu_training(
+    gpu_results_path: Path,
+    output_dir: Path,
+) -> Path:
+    """Chart 5: 4-panel GPU training summary (Hill-Climb, Backprop + Grad Norm, Bandit, Latency)."""
+    gpu = json.loads(gpu_results_path.read_text(encoding="utf-8"))
+
+    fig, axes = plt.subplots(2, 2, figsize=(14.5, 9.5), dpi=180)
+    fig.patch.set_facecolor(BG_COLOR)
+    ax1, ax2, ax3, ax4 = axes.ravel()
+
+    # Panel 1: Buy-Now Classifier Hill-Climb (OOF ROC-AUC)
+    hc = pd.DataFrame(gpu["track_1_classifier_hill_climb"]["hill_climb_ledger"])
+    _style_axis(ax1)
+    y_h = np.arange(len(hc))
+    colors_h = [ACCENT_EMERALD if i == hc["oof_roc_auc"].idxmax() else ACCENT_SKY for i in range(len(hc))]
+    ax1.barh(y_h, hc["oof_roc_auc"], color=colors_h, height=0.58)
+    ax1.axvline(0.50, color=ACCENT_SLATE, ls="--", lw=1.1, label="Random (0.50)")
+    for idx, val in enumerate(hc["oof_roc_auc"]):
+        ax1.text(val + 0.002, idx, f"{val:.4f}", va="center", color=TEXT_PRIMARY, fontsize=8.5, fontweight="bold")
+    short_steps = [
+        s.replace("iter_", "").replace("_", " ").title()
+        for s in hc["step"]
+    ]
+    ax1.set_yticks(y_h)
+    ax1.set_yticklabels(short_steps, color=TEXT_PRIMARY, fontsize=8.3)
+    ax1.set_xlim(0.48, 0.59)
+    ax1.set_xlabel("5-Fold Out-of-Fold ROC-AUC (Strictly Pre-Click)", color=TEXT_MUTED, fontsize=9.2)
+    ax1.set_title("Track 1: Buy-Now Classifier Hill-Climb", color=TEXT_PRIMARY, fontsize=11.2, fontweight="bold", loc="left", pad=8)
+
+    # Panel 2: PyTorch Backprop Loss & Gradient L2 Norm (RTX 5070)
+    bp = pd.DataFrame(gpu["track_1_classifier_hill_climb"]["pytorch_backprop_history"])
+    _style_axis(ax2)
+    ax2.plot(bp["epoch"], bp["train_loss"], color=ACCENT_SKY, lw=2.0, label="Train BCE Loss")
+    ax2.plot(bp["epoch"], bp["val_loss"], color=ACCENT_EMERALD, lw=2.0, ls="--", label="Val BCE Loss")
+    ax2.set_xlabel("Epoch (5-Fold Mean, RTX 5070 CUDA)", color=TEXT_MUTED, fontsize=9.2)
+    ax2.set_ylabel("BCE Loss", color=TEXT_MUTED, fontsize=9.2)
+    ax2_r = ax2.twinx()
+    ax2_r.plot(bp["epoch"], bp["grad_l2_norm"], color=ACCENT_AMBER, lw=1.8, alpha=0.85, label="Grad L2 Norm")
+    ax2_r.set_ylabel("Gradient L2 Norm", color=ACCENT_AMBER, fontsize=9.2)
+    ax2_r.tick_params(colors=ACCENT_AMBER, labelsize=8.5)
+    ax2_r.spines["top"].set_visible(False)
+    lines1, labels1 = ax2.get_legend_handles_labels()
+    lines2, labels2 = ax2_r.get_legend_handles_labels()
+    ax2.legend(lines1 + lines2, labels1 + labels2, facecolor=CARD_COLOR, edgecolor="#2a2f3a", labelcolor=TEXT_PRIMARY, fontsize=8.2, loc="upper right")
+    ax2.set_title("Track 1: PyTorch Backprop Loss & Gradient Norm", color=TEXT_PRIMARY, fontsize=11.2, fontweight="bold", loc="left", pad=8)
+
+    # Panel 3: Online A/B Contextual Bandit Cumulative Net Utility
+    curves = gpu["track_2_contextual_bandit"]["cumulative_curves"]
+    _style_axis(ax3)
+    steps = curves["steps"]
+    ax3.plot(steps, curves["static_treatment"], color=ACCENT_SLATE, lw=2.0, label="Static 100% Buy Now")
+    ax3.plot(steps, curves["linucb"], color=ACCENT_EMERALD, lw=2.2, label="LinUCB Bandit")
+    ax3.plot(steps, curves["thompson_sampling"], color=ACCENT_SKY, lw=2.0, label="Thompson Sampling")
+    ax3.plot(steps, curves["neural_bandit"], color=ACCENT_AMBER, lw=1.9, label="PyTorch Neural Bandit")
+    ax3.set_xlabel("Visitor Arrival Step (Chronological)", color=TEXT_MUTED, fontsize=9.2)
+    ax3.set_ylabel("Cumulative Net Utility (Clicks - Latency Cost)", color=TEXT_MUTED, fontsize=9.2)
+    ax3.set_title("Track 2: Online A/B Bandit Policy Curves", color=TEXT_PRIMARY, fontsize=11.2, fontweight="bold", loc="left", pad=8)
+    ax3.legend(facecolor=CARD_COLOR, edgecolor="#2a2f3a", labelcolor=TEXT_PRIMARY, fontsize=8.2, loc="upper left")
+
+    # Panel 4: Server Latency Regression MAE (ms)
+    reg = pd.DataFrame(gpu["track_3_latency_predictor"]["latency_regression_benchmark"]).iloc[::-1]
+    _style_axis(ax4)
+    y_r = np.arange(len(reg))
+    colors_r = [ACCENT_EMERALD if i == reg["oof_mae_ms"].idxmin() else ACCENT_SKY for i in reg.index]
+    ax4.barh(y_r, reg["oof_mae_ms"], color=colors_r, height=0.52)
+    for idx, (_, row) in enumerate(reg.iterrows()):
+        ax4.text(row["oof_mae_ms"] + 0.4, idx, f"{row['oof_mae_ms']:.2f}ms (R2={row['oof_r2_log']:.3f})", va="center", color=TEXT_PRIMARY, fontsize=8.4)
+    ax4.set_yticks(y_r)
+    ax4.set_yticklabels(reg["model"], color=TEXT_PRIMARY, fontsize=8.5)
+    ax4.set_xlim(0, 62)
+    ax4.set_xlabel("5-Fold Out-of-Fold MAE (milliseconds, lower is better)", color=TEXT_MUTED, fontsize=9.2)
+    ax4.set_title("Track 3: Server Latency Predictor (10,000 Requests)", color=TEXT_PRIMARY, fontsize=11.2, fontweight="bold", loc="left", pad=8)
+
+    gpu_name = gpu["hardware"]["gpu_name"]
+    elapsed = gpu["hardware"]["elapsed_seconds"]
+    fig.suptitle(f"ChaosForce {gpu_name}: All-3 GPU Training & Backpropagation Results ({elapsed}s)", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    out_path = output_dir / "05_gpu_training_results.png"
     plt.savefig(out_path, dpi=180, facecolor=BG_COLOR)
     plt.close(fig)
     return out_path

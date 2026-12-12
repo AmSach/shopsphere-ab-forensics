@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 
-from shopsphere_ab.parser import load_experiment_datasets
+from shopsphere_ab.parser import PROJECT_ROOT, load_experiment_datasets
 from shopsphere_ab.pipeline import run_all_passes
 
 
@@ -57,3 +59,28 @@ def test_forensic_causal_sre_bayesian_and_ml_invariants() -> None:
     assert auc_by_model["Logistic Regression (L2, pre-click)"] > auc_by_model["Neural Net MLP (32-16, pre-click)"]
     assert auc_by_model["XGBoost (LEAKED: adds request_time)"] > 0.84
     assert p6["ols_linear_regression_diagnostics"]["negative_probability_predictions"] > 0
+
+
+def test_gpu_training_results_artifacts() -> None:
+    gpu_path = Path(PROJECT_ROOT) / "outputs" / "gpu_training_results.json"
+    assert gpu_path.exists()
+    gpu = json.loads(gpu_path.read_text(encoding="utf-8"))
+
+    assert gpu["hardware"]["device"] == "cuda"
+    assert "RTX 5070" in gpu["hardware"]["gpu_name"]
+
+    t1 = gpu["track_1_classifier_hill_climb"]
+    assert len(t1["hill_climb_ledger"]) == 7
+    assert all(row["oof_roc_auc"] < 0.75 for row in t1["hill_climb_ledger"])
+    bp = t1["pytorch_backprop_history"]
+    assert len(bp) == 40
+    assert bp[-1]["train_loss"] < bp[0]["train_loss"]
+    assert all(row["grad_l2_norm"] > 0 for row in bp)
+
+    t2 = gpu["track_2_contextual_bandit"]
+    assert len(t2["policy_summary"]) == 5
+    assert t2["bandit_backprop_updates"] > 0
+
+    t3 = gpu["track_3_latency_predictor"]
+    assert len(t3["latency_regression_benchmark"]) == 4
+    assert len(t3["slow_spike_classification_benchmark"]) == 2
