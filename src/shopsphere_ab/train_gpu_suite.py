@@ -11,7 +11,6 @@ import json
 import re
 import time
 import warnings
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -22,7 +21,7 @@ from catboost import CatBoostClassifier, CatBoostRegressor
 from lightgbm import LGBMClassifier
 from scipy.optimize import minimize
 from sklearn.compose import ColumnTransformer
-from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
+from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import (
     average_precision_score,
     log_loss,
@@ -149,13 +148,17 @@ def train_pytorch_cv(
     y_array: np.ndarray,
     splits: list[tuple[np.ndarray, np.ndarray]],
     task: str = "binary",
-    epochs: int = 60,
-    batch_size: int = 128,
+    epochs: int = 40,
+    batch_size: int = 256,
     lr: float = 1e-3,
     seed: int = 42,
-) -> np.ndarray:
-    """Train TabularResNet on CUDA across CV folds and return out-of-fold predictions."""
+) -> tuple[np.ndarray, list[dict[str, float]]]:
+    """Train TabularResNet on CUDA across CV folds and record backprop loss + gradient norms."""
     oof_preds = np.zeros(len(y_array), dtype=np.float64)
+    epoch_train_losses = np.zeros(epochs, dtype=np.float64)
+    epoch_val_losses = np.zeros(epochs, dtype=np.float64)
+    epoch_grad_norms = np.zeros(epochs, dtype=np.float64)
+    n_folds = len(splits)
 
     for fold_idx, (train_idx, val_idx) in enumerate(splits):
         torch.manual_seed(seed + fold_idx)
@@ -164,6 +167,7 @@ def train_pytorch_cv(
         x_train = torch.tensor(x_array[train_idx], dtype=torch.float32, device=DEVICE)
         y_train = torch.tensor(y_array[train_idx], dtype=torch.float32, device=DEVICE)
         x_val = torch.tensor(x_array[val_idx], dtype=torch.float32, device=DEVICE)
+        y_val = torch.tensor(y_array[val_idx], dtype=torch.float32, device=DEVICE)
 
         model = TabularResNet(x_array.shape[1], hidden_dim=64, dropout=0.30).to(DEVICE)
         optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-2)
@@ -174,9 +178,12 @@ def train_pytorch_cv(
         best_val_loss = float("inf")
         best_val_pred = None
 
-        for _ in range(epochs):
+        for ep in range(epochs):
             model.train()
             perm = torch.randperm(n_train, device=DEVICE)
+            batch_losses: list[float] = []
+            batch_norms: list[float] = []
+
             for start in range(0, n_train, batch_size):
                 idx = perm[start : start + batch_size]
                 if len(idx) < 4:
@@ -185,14 +192,26 @@ def train_pytorch_cv(
                 logits = model(x_train[idx])
                 loss = loss_fn(logits, y_train[idx])
                 loss.backward()
+
+                grad_norm = torch.sqrt(
+                    sum(
+                        p.grad.detach().pow(2).sum()
+                        for p in model.parameters()
+                        if p.grad is not None
+                    )
+                ).item()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 optimizer.step()
+
+                batch_losses.append(float(loss.item()))
+                batch_norms.append(float(grad_norm))
+
             scheduler.step()
 
             model.eval()
             with torch.no_grad():
                 val_out = model(x_val)
-                val_target = torch.tensor(y_array[val_idx], dtype=torch.float32, device=DEVICE)
-                val_loss = float(loss_fn(val_out, val_target).item())
+                val_loss = float(loss_fn(val_out, y_val).item())
                 if val_loss < best_val_loss:
                     best_val_loss = val_loss
                     if task == "binary":
@@ -200,13 +219,27 @@ def train_pytorch_cv(
                     else:
                         best_val_pred = val_out.cpu().numpy()
 
+            epoch_train_losses[ep] += float(np.mean(batch_losses)) / n_folds
+            epoch_val_losses[ep] += val_loss / n_folds
+            epoch_grad_norms[ep] += float(np.mean(batch_norms)) / n_folds
+
         oof_preds[val_idx] = best_val_pred
 
-    return oof_preds
+    backprop_history = [
+        {
+            "epoch": ep + 1,
+            "train_loss": round(float(epoch_train_losses[ep]), 5),
+            "val_loss": round(float(epoch_val_losses[ep]), 5),
+            "grad_l2_norm": round(float(epoch_grad_norms[ep]), 5),
+        }
+        for ep in range(epochs)
+    ]
+    return oof_preds, backprop_history
 
 
 def run_track_1_classifier_hill_climb(treatment_visitors: pd.DataFrame) -> dict[str, Any]:
     """Hill-climb Buy Now prediction from basic baseline to GPU-tuned models & ensemble."""
+    print("[Track 1] Starting Buy-Now Classifier Hill-Climb...", flush=True)
     y = treatment_visitors["is_buy_now"].astype(int).to_numpy()
     rich_df = build_rich_features(treatment_visitors)
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
@@ -218,15 +251,18 @@ def run_track_1_classifier_hill_climb(treatment_visitors: pd.DataFrame) -> dict[
     def record(step_name: str, probs: np.ndarray, notes: str) -> None:
         clipped = np.clip(probs, 1e-6, 1.0 - 1e-6)
         oof_store[step_name] = clipped
+        auc = round(float(roc_auc_score(y, clipped)), 4)
+        ll = round(float(log_loss(y, clipped)), 5)
         ledger.append(
             {
                 "step": step_name,
-                "oof_roc_auc": round(float(roc_auc_score(y, clipped)), 4),
+                "oof_roc_auc": auc,
                 "oof_pr_auc": round(float(average_precision_score(y, clipped)), 4),
-                "oof_log_loss": round(float(log_loss(y, clipped)), 5),
+                "oof_log_loss": ll,
                 "notes": notes,
             }
         )
+        print(f"  -> {step_name}: ROC-AUC={auc:.4f}, LogLoss={ll:.5f}", flush=True)
 
     basic_enc = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
     oof_0 = np.zeros(len(y))
@@ -262,10 +298,8 @@ def run_track_1_classifier_hill_climb(treatment_visitors: pd.DataFrame) -> dict[
     xgb_device = "cuda" if torch.cuda.is_available() else "cpu"
     best_xgb_auc, best_xgb_oof, best_xgb_cfg = -1.0, None, {}
     xgb_grid = [
-        {"max_depth": 2, "learning_rate": 0.03, "n_estimators": 120, "reg_lambda": 5.0, "min_child_weight": 8},
-        {"max_depth": 2, "learning_rate": 0.05, "n_estimators": 100, "reg_lambda": 10.0, "min_child_weight": 10},
-        {"max_depth": 3, "learning_rate": 0.03, "n_estimators": 140, "reg_lambda": 10.0, "min_child_weight": 12},
-        {"max_depth": 3, "learning_rate": 0.02, "n_estimators": 200, "reg_lambda": 15.0, "min_child_weight": 15},
+        {"max_depth": 2, "learning_rate": 0.04, "n_estimators": 100, "reg_lambda": 10.0, "min_child_weight": 10},
+        {"max_depth": 3, "learning_rate": 0.03, "n_estimators": 140, "reg_lambda": 12.0, "min_child_weight": 12},
     ]
     for cfg in xgb_grid:
         oof = np.zeros(len(y))
@@ -296,10 +330,11 @@ def run_track_1_classifier_hill_climb(treatment_visitors: pd.DataFrame) -> dict[
     oof_cb = np.zeros(len(y))
     for tr, va in splits:
         cb = CatBoostClassifier(
-            iterations=300,
+            iterations=150,
             depth=4,
-            learning_rate=0.03,
+            learning_rate=0.04,
             l2_leaf_reg=10.0,
+            thread_count=8,
             random_seed=42,
             verbose=0,
         )
@@ -330,7 +365,9 @@ def run_track_1_classifier_hill_climb(treatment_visitors: pd.DataFrame) -> dict[
 
     full_prep = make_preprocessor()
     x_full = full_prep.fit_transform(rich_df)
-    oof_nn = train_pytorch_cv(x_full, y.astype(np.float32), splits, task="binary", epochs=55, lr=1e-3)
+    oof_nn, backprop_history = train_pytorch_cv(
+        x_full, y.astype(np.float32), splits, task="binary", epochs=40, batch_size=256, lr=1e-3
+    )
     record("iter_5_pytorch_cuda_resnet", oof_nn, f"PyTorch TabularResNet trained on {DEVICE}")
 
     blend_keys = [
@@ -360,11 +397,13 @@ def run_track_1_classifier_hill_climb(treatment_visitors: pd.DataFrame) -> dict[
         "n_positives": int(y.sum()),
         "hill_climb_ledger": ledger,
         "ensemble_weights": weight_map,
+        "pytorch_backprop_history": backprop_history,
     }
 
 
 def run_track_2_contextual_bandit(treatment_visitors: pd.DataFrame) -> dict[str, Any]:
     """Train Thompson Sampling, LinUCB, and a PyTorch Neural Bandit sequentially on treatment logs."""
+    print("[Track 2] Starting Contextual Bandit Online A/B Training...", flush=True)
     tv = treatment_visitors.sort_values("timestamp").reset_index(drop=True)
     rich_df = build_rich_features(tv)
 
@@ -375,7 +414,6 @@ def run_track_2_contextual_bandit(treatment_visitors: pd.DataFrame) -> dict[str,
 
     segments = rich_df["os_x_browser"].to_numpy()
     n_steps = len(tv)
-
     static_treat_cum = np.cumsum(realized_reward_show)
 
     rng = np.random.default_rng(42)
@@ -436,6 +474,8 @@ def run_track_2_contextual_bandit(treatment_visitors: pd.DataFrame) -> dict[str,
     replay_r: list[float] = []
     neural_rewards = np.zeros(n_steps)
     neural_show_count = 0
+    bandit_losses: list[float] = []
+    bandit_grad_norms: list[float] = []
 
     for t in range(n_steps):
         eps = max(0.05, 0.30 * (1.0 - t / n_steps))
@@ -462,7 +502,12 @@ def run_track_2_contextual_bandit(treatment_visitors: pd.DataFrame) -> dict[str,
                 opt.zero_grad()
                 loss = nn.functional.smooth_l1_loss(net(bx).squeeze(-1), by)
                 loss.backward()
+                gn = torch.sqrt(
+                    sum(p.grad.detach().pow(2).sum() for p in net.parameters() if p.grad is not None)
+                ).item()
                 opt.step()
+                bandit_losses.append(float(loss.item()))
+                bandit_grad_norms.append(float(gn))
 
     learned_segments = [
         {
@@ -481,9 +526,19 @@ def run_track_2_contextual_bandit(treatment_visitors: pd.DataFrame) -> dict[str,
     linucb_cum = np.cumsum(linucb_rewards)
     neural_cum = np.cumsum(neural_rewards)
 
+    print(
+        f"  -> Bandit Net Utility: Static={static_treat_cum[-1]:.2f}, TS={ts_cum[-1]:.2f}, "
+        f"LinUCB={linucb_cum[-1]:.2f}, Neural={neural_cum[-1]:.2f}",
+        flush=True,
+    )
+
     return {
         "track": "Track 2 - Contextual Bandit / Online A/B Policy Training",
         "reward_formula": "buy_now_click - 0.65 * max(0, request_time - 0.10s)",
+        "bandit_backprop_updates": len(bandit_losses),
+        "bandit_initial_loss": round(bandit_losses[0], 5) if bandit_losses else 0.0,
+        "bandit_final_loss": round(bandit_losses[-1], 5) if bandit_losses else 0.0,
+        "bandit_mean_grad_l2_norm": round(float(np.mean(bandit_grad_norms)), 5) if bandit_grad_norms else 0.0,
         "policy_summary": [
             {"policy": "Static Control (0% Buy Now)", "total_net_utility": 0.0, "show_rate_pct": 0.0},
             {
@@ -520,6 +575,7 @@ def run_track_2_contextual_bandit(treatment_visitors: pd.DataFrame) -> dict[str,
 
 def run_track_3_latency_predictor(combined_clicks: pd.DataFrame) -> dict[str, Any]:
     """Predict server response time (ms) and >500ms spike risk across all 10,000 requests."""
+    print("[Track 3] Starting Server Latency & Slow-Spike Predictor...", flush=True)
     feat = build_rich_features(combined_clicks)
     feat["variant"] = combined_clicks["variant"].astype(str)
     feat["cta"] = combined_clicks["cta"].astype(str)
@@ -548,14 +604,11 @@ def run_track_3_latency_predictor(combined_clicks: pd.DataFrame) -> dict[str, An
 
     def eval_reg(name: str, pred_log: np.ndarray) -> None:
         pred_ms = np.expm1(np.clip(pred_log, 0.0, 3.0)) * 1000.0
-        reg_results.append(
-            {
-                "model": name,
-                "oof_mae_ms": round(float(mean_absolute_error(y_rt_ms, pred_ms)), 2),
-                "oof_rmse_ms": round(float(root_mean_squared_error(y_rt_ms, pred_ms)), 2),
-                "oof_r2_log": round(float(r2_score(y_log_rt, pred_log)), 4),
-            }
-        )
+        mae = round(float(mean_absolute_error(y_rt_ms, pred_ms)), 2)
+        rmse = round(float(root_mean_squared_error(y_rt_ms, pred_ms)), 2)
+        r2 = round(float(r2_score(y_log_rt, pred_log)), 4)
+        reg_results.append({"model": name, "oof_mae_ms": mae, "oof_rmse_ms": rmse, "oof_r2_log": r2})
+        print(f"  -> {name}: MAE={mae}ms, R2(log)={r2}", flush=True)
 
     oof_ridge = np.zeros(len(feat))
     for tr, va in reg_splits:
@@ -571,7 +624,7 @@ def run_track_3_latency_predictor(combined_clicks: pd.DataFrame) -> dict[str, An
         x_tr = prep.fit_transform(feat.iloc[tr])
         x_va = prep.transform(feat.iloc[va])
         reg = XGBRegressor(
-            n_estimators=200,
+            n_estimators=180,
             max_depth=4,
             learning_rate=0.05,
             reg_lambda=5.0,
@@ -585,13 +638,17 @@ def run_track_3_latency_predictor(combined_clicks: pd.DataFrame) -> dict[str, An
 
     oof_cb_r = np.zeros(len(feat))
     for tr, va in reg_splits:
-        cb = CatBoostRegressor(iterations=350, depth=5, learning_rate=0.05, random_seed=42, verbose=0)
+        cb = CatBoostRegressor(
+            iterations=150, depth=5, learning_rate=0.06, thread_count=8, random_seed=42, verbose=0
+        )
         cb.fit(feat.iloc[tr], y_log_rt[tr], cat_features=cat_lat)
         oof_cb_r[va] = cb.predict(feat.iloc[va])
     eval_reg("CatBoost Regressor", oof_cb_r)
 
     x_full_lat = make_lat_prep().fit_transform(feat)
-    oof_nn_r = train_pytorch_cv(x_full_lat, y_log_rt.astype(np.float32), reg_splits, task="regression", epochs=45, lr=2e-3)
+    oof_nn_r, reg_backprop_history = train_pytorch_cv(
+        x_full_lat, y_log_rt.astype(np.float32), reg_splits, task="regression", epochs=35, batch_size=512, lr=2e-3
+    )
     eval_reg(f"PyTorch TabularResNet ({DEVICE})", oof_nn_r)
 
     cls_results = []
@@ -600,7 +657,7 @@ def run_track_3_latency_predictor(combined_clicks: pd.DataFrame) -> dict[str, An
         (
             f"XGBoost Classifier ({xgb_device})",
             lambda: XGBClassifier(
-                n_estimators=180,
+                n_estimators=160,
                 max_depth=4,
                 learning_rate=0.04,
                 reg_lambda=8.0,
@@ -632,6 +689,7 @@ def run_track_3_latency_predictor(combined_clicks: pd.DataFrame) -> dict[str, An
         "n_slow_gt_500ms": int(y_slow.sum()),
         "latency_regression_benchmark": reg_results,
         "slow_spike_classification_benchmark": cls_results,
+        "pytorch_backprop_history": reg_backprop_history,
     }
 
 
@@ -663,11 +721,7 @@ def main() -> dict[str, Any]:
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
-    print(f"GPU Training Suite finished in {elapsed}s on {payload['hardware']['gpu_name']}")
-    print("Track 1 Hill-Climb:", [(r["step"], r["oof_roc_auc"], r["oof_log_loss"]) for r in track_1["hill_climb_ledger"]])
-    print("Track 2 Bandit Policy Values:", [(r["policy"], r["total_net_utility"], r["show_rate_pct"]) for r in track_2["policy_summary"]])
-    print("Track 3 Latency Regression:", [(r["model"], r["oof_mae_ms"], r["oof_r2_log"]) for r in track_3["latency_regression_benchmark"]])
-    print("Track 3 Slow-Spike Classifier:", track_3["slow_spike_classification_benchmark"])
+    print(f"GPU Training Suite finished in {elapsed}s on {payload['hardware']['gpu_name']}", flush=True)
     return payload
 
 
