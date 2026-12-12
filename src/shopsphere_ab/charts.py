@@ -94,7 +94,7 @@ def plot_chart_1_causal_and_shrinkage(
     ax1.set_yticklabels(major["label"], color=TEXT_PRIMARY, fontsize=8.5)
     ax1.set_xlim(0, 26.5)
     ax1.set_xlabel("Buy Now Selection Rate (%) with Wilson 95% CI", color=TEXT_MUTED, fontsize=9.5)
-    ax1.set_title("Pass 3: Within-iOS Natural Experiment & OS Splits", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
+    ax1.set_title("Pass 3: Buy Now Rate by OS & Browser (Same-Phone Check)", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
     ax1.legend(facecolor=CARD_COLOR, edgecolor="#2a2f3a", labelcolor=TEXT_PRIMARY, fontsize=8.5, loc="lower right")
 
     # Panel B: Empirical Bayes shrinkage (raw vs shrunk) for top/bottom segments.
@@ -113,10 +113,10 @@ def plot_chart_1_causal_and_shrinkage(
     )
     ax2.set_xlim(-0.5, 17.5)
     ax2.set_xlabel("Buy Now Rate (%): Raw vs Shrunk Toward 5% Prior", color=TEXT_MUTED, fontsize=9.5)
-    ax2.set_title("Pass 5: Empirical Bayes Shrinkage", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
+    ax2.set_title("Pass 5: Adjusting Tiny Browser Groups Toward 5% Average", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
     ax2.legend(facecolor=CARD_COLOR, edgecolor="#2a2f3a", labelcolor=TEXT_PRIMARY, fontsize=8.5, loc="lower right")
 
-    fig.suptitle("ShopSphere A/B Forensics: Causal Hardware Control & Hierarchical Shrinkage", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
+    fig.suptitle("ShopSphere A/B Test: iPhone Safari vs Chrome & Small-Group Adjustment", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     out_path = output_dir / "01_causal_within_ios_and_eb_shrinkage.png"
     plt.savefig(out_path, dpi=180, facecolor=BG_COLOR)
@@ -172,10 +172,10 @@ def plot_chart_2_sre_latency(
     ax2.set_xticklabels(days[::4], rotation=0, color=TEXT_MUTED, fontsize=8.5)
     ax2.set_ylabel("Daily Slow Requests (rt > 500 ms)", color=TEXT_MUTED, fontsize=9.5)
     ax2.set_xlabel("Date (August 2026, IST)", color=TEXT_MUTED, fontsize=9.5)
-    ax2.set_title("Pass 4: Tail-Latency Incidents (>500ms) Doubled in Treatment", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
+    ax2.set_title("Pass 4: Slow Requests (>500ms) Doubled in Treatment", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
     ax2.legend(facecolor=CARD_COLOR, edgecolor="#2a2f3a", labelcolor=TEXT_PRIMARY, fontsize=8.5, loc="upper left")
 
-    fig.suptitle("ShopSphere SRE Forensics: Hidden Endpoint Latency & Tail-Spike Risk", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
+    fig.suptitle("ShopSphere Server Speed: Buy Now Latency & Slow-Request Spikes", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     out_path = output_dir / "02_sre_endpoint_latency_forensics.png"
     plt.savefig(out_path, dpi=180, facecolor=BG_COLOR)
@@ -215,7 +215,7 @@ def plot_chart_3_bayesian_and_peeking(
     )
     ax1.set_xlabel("True Underlying Buy Now Selection Rate (%)", color=TEXT_MUTED, fontsize=9.5)
     ax1.set_ylabel("Posterior Probability Density", color=TEXT_MUTED, fontsize=9.5)
-    ax1.set_title("Pass 5: Bayesian Beta-Binomial Posterior Separation", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
+    ax1.set_title("Pass 5: Bayesian Rate Distribution (Safari vs Other)", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
     ax1.legend(facecolor=CARD_COLOR, edgecolor="#2a2f3a", labelcolor=TEXT_PRIMARY, fontsize=8.5, loc="upper right")
 
     # Panel B: Sequential peeking trajectory (log-scale p-value).
@@ -230,10 +230,10 @@ def plot_chart_3_bayesian_and_peeking(
     ax2.set_xticklabels([d[5:] for d in traj["date"].iloc[::5]], color=TEXT_MUTED, fontsize=8.5)
     ax2.set_xlabel("Date (August 2026, IST)", color=TEXT_MUTED, fontsize=9.5)
     ax2.set_ylabel("Cumulative Fisher Exact p-value (log scale)", color=TEXT_MUTED, fontsize=9.5)
-    ax2.set_title("Pass 7: Sequential Peeking Trajectory Across 31 Days", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
+    ax2.set_title("Pass 7: Daily Fisher p-value Across August 2026", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
     ax2.legend(facecolor=CARD_COLOR, edgecolor="#2a2f3a", labelcolor=TEXT_PRIMARY, fontsize=8.5, loc="lower left")
 
-    fig.suptitle("ShopSphere Uncertainty & Sequential Inference: Bayesian Posterior vs Daily Peeking", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
+    fig.suptitle("ShopSphere Uncertainty Check: Bayesian Range vs Daily p-value", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     out_path = output_dir / "03_bayesian_posterior_and_sequential_peeking.png"
     plt.savefig(out_path, dpi=180, facecolor=BG_COLOR)
@@ -271,7 +271,7 @@ def plot_chart_4_ml_leakage_and_denominator(
     ax1.set_yticklabels(short_labels, color=TEXT_PRIMARY, fontsize=8.6)
     ax1.set_xlim(0.45, 0.95)
     ax1.set_xlabel("5-Fold Stratified Out-of-Fold ROC-AUC", color=TEXT_MUTED, fontsize=9.5)
-    ax1.set_title("Pass 6: ML Benchmark & Target Leakage Trap", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
+    ax1.set_title("Pass 6: Model Comparison & Why request_time Cheats", color=TEXT_PRIMARY, fontsize=11.5, fontweight="bold", loc="left", pad=10)
     ax1.legend(facecolor=CARD_COLOR, edgecolor="#2a2f3a", labelcolor=TEXT_PRIMARY, fontsize=8.5, loc="upper right")
 
     # Panel B: Missing-Denominator Sensitivity Matrix (True CTR lift in pp).
@@ -297,7 +297,7 @@ def plot_chart_4_ml_leakage_and_denominator(
     cbar.ax.tick_params(colors=TEXT_MUTED, labelsize=8.5)
     cbar.set_label("True CTA Click-Rate Lift (pp)", color=TEXT_MUTED, fontsize=8.8)
 
-    fig.suptitle("ShopSphere ML Discipline & Epistemic Boundary: Leakage Audit vs Missing Denominator", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
+    fig.suptitle("ShopSphere ML Check & Missing Page-View Denominator", color=TEXT_PRIMARY, fontsize=13.5, fontweight="bold", y=0.98)
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     out_path = output_dir / "04_ml_benchmark_leakage_and_denominator_bounds.png"
     plt.savefig(out_path, dpi=180, facecolor=BG_COLOR)

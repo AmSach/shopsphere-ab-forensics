@@ -1,4 +1,4 @@
-"""Build the self-contained, Colab-ready 10-Pass Master Jupyter Notebook."""
+"""Build a clean, plain-English Google Colab notebook for all 10 passes."""
 
 from __future__ import annotations
 
@@ -16,13 +16,13 @@ def build_notebook() -> Path:
 
     cells.append(
         nbf.v4.new_markdown_cell(
-            "# ShopSphere BrewCraft Kettle A/B Test: 10-Pass Multi-Framing Forensic Analysis\n\n"
+            "# ShopSphere A/B Test: 10-Pass Python Analysis\n\n"
             "This notebook analyzes `control_add_to_cart_access.log` and `treatment_add_to_cart_buy_now_access.log` "
-            "across **10 distinct analytical passes**, escalating from exact specification compliance (Level 1) "
-            "through forensic log engineering, causal hardware-controlled natural experiments, SRE tail-latency "
-            "forensics, Bayesian shrinkage, leakage-audited ML benchmarks (Logistic vs XGBoost vs Neural Net vs OLS), "
-            "resampling/power curves, behavioral UX denominator bounds, and adversarial CFO governance.\n\n"
-            "**Colab Ready:** Run Cell 1 to load logs automatically from `../data/` (local) or via file upload (Google Colab)."
+            "in **10 passes**, starting with the exact assignment steps and then checking deeper questions "
+            "hidden in the raw Nginx logs (same-phone iOS comparison, Buy Now server speed, small-group noise, "
+            "model comparison with Logistic Regression / XGBoost / Neural Net, bootstrap intervals, and why "
+            "missing page-view counts stop us from claiming conversion lift).\n\n"
+            "Run Cell 1 to load the two logs automatically (from `../data/` locally, or via file upload in Google Colab)."
         )
     )
 
@@ -65,10 +65,9 @@ def build_notebook() -> Path:
 
     cells.append(
         nbf.v4.new_markdown_cell(
-            "## Pass 1 (Level 1 - Compliance / Textbook Mode)\n"
-            "**Thinking Mode:** Exact specification verification (Steps 1-22). Parse both logs with zero dropped rows, "
-            "verify balance and zero crossover, deduplicate to first CTA click per visitor, compute Mobile Safari vs Other "
-            "Buy Now uptake, run Fisher's exact test, and report variant-level guardrails."
+            "## Pass 1: Assignment Baseline (Steps 1-22)\n"
+            "Parse both logs, check row counts and visitor overlap, keep each visitor's first click, "
+            "compare Mobile Safari against everyone else, and run Fisher's exact test."
         )
     )
 
@@ -127,7 +126,7 @@ def build_notebook() -> Path:
             ")\n"
             "ct = pd.crosstab(treatment_visitors['visitor_group'], treatment_visitors['cta']).loc[['Mobile Safari', 'Other visitors'], ['buy_now', 'add_to_cart']]\n"
             "odds_ratio, p_val = fisher_exact(ct.to_numpy())\n"
-            "print(f'Crossover visitors: {crossover}')\n"
+            "print(f'Visitors in both groups: {crossover}')\n"
             "print(summary)\n"
             "print(f'Fisher OR = {odds_ratio:.3f}, p-value = {p_val:.2e}')"
         )
@@ -135,9 +134,8 @@ def build_notebook() -> Path:
 
     cells.append(
         nbf.v4.new_markdown_cell(
-            "## Pass 2 (Level 2 - Forensic Data Engineering Mode)\n"
-            "**Thinking Mode:** Adversarial log & session forensics. Audit repeat-clicker behavior across all 736 repeat "
-            "treatment visitors, checking whether any visitor ever switched CTA across multi-day sessions."
+            "## Pass 2: Repeat-Click Check\n"
+            "736 treatment visitors clicked more than once. Did any of them switch between Add to Cart and Buy Now?"
         )
     )
 
@@ -151,16 +149,16 @@ def build_notebook() -> Path:
             "    gap_days=('timestamp', lambda s: (s.max() - s.min()).total_seconds() / 86400.0),\n"
             ")\n"
             "print('Repeat treatment visitors:', len(rep_stats))\n"
-            "print('Visitors who switched CTA:', int((rep_stats['unique_ctas'] > 1).sum()), '(100% behavioral lock-in)')\n"
-            "print('Median inter-click span (days):', round(rep_stats['gap_days'].median(), 2))"
+            "print('Visitors who switched buttons:', int((rep_stats['unique_ctas'] > 1).sum()))\n"
+            "print('Median days between first and last click:', round(rep_stats['gap_days'].median(), 2))"
         )
     )
 
     cells.append(
         nbf.v4.new_markdown_cell(
-            "## Pass 3 (Level 3 - Causal Inference & Within-iOS Natural Experiment)\n"
-            "**Thinking Mode:** Confounder dissection. Instead of guessing that Mobile Safari is merely an iPhone wealth proxy, "
-            "isolate **iOS mobile visitors** and compare **iOS Safari** against **iOS Chrome** on the exact same hardware platform."
+            "## Pass 3: Same-Phone Check (iPhone Safari vs iPhone Chrome)\n"
+            "A common objection is that Safari users are just iPhone owners with higher spending power. "
+            "Because the logs include both Safari and Chrome on iOS, we can compare them on the same phones."
         )
     )
 
@@ -171,10 +169,10 @@ def build_notebook() -> Path:
             "ios_or, ios_p = fisher_exact(ios_ct.to_numpy())\n"
             "ios_rates = ios_mobile.groupby('browser')['is_buy_now'].agg(['count', 'sum', lambda s: round(s.mean()*100, 2)])\n"
             "ios_rates.columns = ['visitors', 'buy_now', 'rate_pct']\n"
-            "print('Within-iOS Natural Experiment:')\n"
+            "print('iPhone only (Safari vs Chrome):')\n"
             "print(ios_rates)\n"
-            "print(f'Within-iOS Fisher OR = {ios_or:.3f}, p = {ios_p:.4f}')\n\n"
-            "print('\\nDesktop Chrome by OS (Windows drag check):')\n"
+            "print(f'iPhone-only Fisher OR = {ios_or:.3f}, p = {ios_p:.4f}')\n\n"
+            "print('\\nDesktop Chrome by OS (notice Windows is much lower):')\n"
             "dc = treatment_visitors[(treatment_visitors['device'] == 'desktop') & (treatment_visitors['browser'] == 'chrome')]\n"
             "print(dc.groupby('operating_system')['is_buy_now'].agg(['count', 'sum', lambda s: round(s.mean()*100, 2)]))"
         )
@@ -182,9 +180,9 @@ def build_notebook() -> Path:
 
     cells.append(
         nbf.v4.new_markdown_cell(
-            "## Pass 4 (Level 4 - Systems & SRE Endpoint Latency Forensics)\n"
-            "**Thinking Mode:** Endpoint-level reliability engineering. Grouping latency only by variant hides the 1.94x "
-            "median latency penalty on `/api/v1/checkout/buy-now/BC-K100` and the 2.0x doubling of tail spikes (`rt > 0.5s`)."
+            "## Pass 4: Server Speed by Button\n"
+            "Checking speed only by control vs treatment hides a big gap: the Buy Now endpoint is nearly 2x slower "
+            "at the median (149ms vs 77ms), and slow requests over 500ms doubled in treatment (106 vs 53)."
         )
     )
 
@@ -200,14 +198,15 @@ def build_notebook() -> Path:
             "    treatment_clicks.loc[treatment_clicks['cta'] == 'buy_now', 'request_time'],\n"
             "    treatment_clicks.loc[treatment_clicks['cta'] == 'add_to_cart', 'request_time'],\n"
             ")\n"
-            "print(f'Buy Now vs Add-to-Cart latency Mann-Whitney p = {mwu_p:.2e}')"
+            "print(f'Buy Now vs Add-to-Cart speed Mann-Whitney p = {mwu_p:.2e}')"
         )
     )
 
     cells.append(
         nbf.v4.new_markdown_cell(
-            "## Pass 5 (Level 5 - Bayesian Beta-Binomial & Empirical Bayes Shrinkage)\n"
-            "**Thinking Mode:** Full posterior uncertainty quantification and hierarchical shrinkage for small browser cells."
+            "## Pass 5: Bayesian Estimate & Adjusting Tiny Browser Groups\n"
+            "Compute the direct probability that Mobile Safari's true rate is higher than other visitors, "
+            "and pull tiny browser groups (like 5 desktop Safari users) back toward the 5% average instead of calling them 0%."
         )
     )
 
@@ -219,16 +218,17 @@ def build_notebook() -> Path:
             "s_draws = rng.beta(1 + s_k, 1 + s_n - s_k, 100_000)\n"
             "o_draws = rng.beta(1 + o_k, 1 + o_n - o_k, 100_000)\n"
             "diff_pp = (s_draws - o_draws) * 100.0\n"
-            "print(f'P(Safari > Other | data) = {np.mean(s_draws > o_draws)*100:.3f}%')\n"
-            "print(f'95% Credible Interval for Lift: [{np.quantile(diff_pp, 0.025):.2f}, {np.quantile(diff_pp, 0.975):.2f}] pp')"
+            "print(f'P(Safari > Other) = {np.mean(s_draws > o_draws)*100:.3f}%')\n"
+            "print(f'95% range for difference: [{np.quantile(diff_pp, 0.025):.2f}, {np.quantile(diff_pp, 0.975):.2f}] percentage points')"
         )
     )
 
     cells.append(
         nbf.v4.new_markdown_cell(
-            "## Pass 6 (Level 6 - Predictive ML Benchmark & Target Leakage Forensics)\n"
-            "**Thinking Mode:** Causal feature boundaries. Compare Regularized Logistic Regression, XGBoost, MLP Neural Net, "
-            "and OLS Linear Regression on strictly pre-click features, then deliberately demonstrate the `request_time` Target Leakage Trap."
+            "## Pass 6: Model Comparison (Logistic Regression vs XGBoost vs Neural Net vs OLS)\n"
+            "Test whether a fancier model actually helps predict Buy Now from pre-click fields "
+            "(device, browser, OS, protocol, hour, day, IPv6). Then show why adding `request_time` cheats: "
+            "server response time happens *after* the click, so XGBoost jumps to a fake 0.86 AUC."
         )
     )
 
@@ -245,7 +245,7 @@ def build_notebook() -> Path:
             "])\n"
             "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)\n"
             "models = {\n"
-            "    'LogReg (L2, pre-click)': Pipeline([('p', prep), ('c', LogisticRegression(C=0.5, max_iter=1000))]),\n"
+            "    'Logistic Regression (pre-click)': Pipeline([('p', prep), ('c', LogisticRegression(C=0.5, max_iter=1000))]),\n"
             "    'XGBoost (pre-click)': Pipeline([('p', prep), ('c', XGBClassifier(n_estimators=120, max_depth=3, learning_rate=0.05, eval_metric='logloss', random_state=42))]),\n"
             "    'MLP Neural Net (pre-click)': Pipeline([('p', prep), ('c', MLPClassifier(hidden_layer_sizes=(32, 16), alpha=0.1, max_iter=400, early_stopping=True, random_state=42))]),\n"
             "}\n"
@@ -253,9 +253,9 @@ def build_notebook() -> Path:
             "    with warnings.catch_warnings():\n"
             "        warnings.simplefilter('ignore', ConvergenceWarning)\n"
             "        probs = cross_val_predict(est, X_pre, y, cv=cv, method='predict_proba')[:, 1]\n"
-            "    print(f'{name:30s} | OOF ROC-AUC = {roc_auc_score(y, probs):.4f} | Brier = {brier_score_loss(y, probs):.5f}')\n\n"
+            "    print(f'{name:32s} | ROC-AUC = {roc_auc_score(y, probs):.4f} | Brier = {brier_score_loss(y, probs):.5f}')\n\n"
             "ols_preds = cross_val_predict(Pipeline([('p', prep), ('r', LinearRegression())]), X_pre, y, cv=cv)\n"
-            "print(f'OLS Linear Regression          | Negative predictions (<0): {int((ols_preds < 0).sum())} (invalid probabilities)')\n\n"
+            "print(f'OLS Linear Regression            | Negative predictions (<0): {int((ols_preds < 0).sum())} (invalid probabilities)')\n\n"
             "X_leak = X_pre.copy()\n"
             "X_leak['request_time'] = treatment_visitors['request_time'].to_numpy()\n"
             "prep_leak = ColumnTransformer([\n"
@@ -263,54 +263,51 @@ def build_notebook() -> Path:
             "    ('num', StandardScaler(), num_cols + ['request_time']),\n"
             "])\n"
             "leak_probs = cross_val_predict(Pipeline([('p', prep_leak), ('c', XGBClassifier(n_estimators=120, max_depth=3, learning_rate=0.05, eval_metric='logloss', random_state=42))]), X_leak, y, cv=cv, method='predict_proba')[:, 1]\n"
-            "print(f'XGBoost (LEAKED request_time)  | OOF ROC-AUC = {roc_auc_score(y, leak_probs):.4f} (INVALID TARGET LEAKAGE)')"
+            "print(f'XGBoost (LEAKED request_time)    | ROC-AUC = {roc_auc_score(y, leak_probs):.4f} (cheating via post-click speed)')"
         )
     )
 
     cells.append(
         nbf.v4.new_markdown_cell(
-            "## Pass 7 & Pass 8 (Levels 7-8 - Bootstrap, Power Grid & Missing-Denominator Bounds)\n"
-            "**Thinking Mode:** Distribution-free resampling and mathematical identifiability bounds proving why equal "
-            "click counts (4,200 visitors per arm) cannot establish conversion lift without page-view denominators."
+            "## Pass 7 & Pass 8: Bootstrap Range & Missing Page Views\n"
+            "Check the lift range using 10,000 bootstrap resamples, then show why 4,200 clicking visitors in both "
+            "groups tells us nothing about conversion rate until we know how many people viewed each page."
         )
     )
 
     cells.append(
         nbf.v4.new_code_cell(
-            "# 10,000-iteration bootstrap CI for percentage-point lift\n"
             "b_s = rng.binomial(s_n, s_k / s_n, 10_000) / s_n\n"
             "b_o = rng.binomial(o_n, o_k / o_n, 10_000) / o_n\n"
             "b_diff = (b_s - b_o) * 100.0\n"
-            "print(f'Bootstrap 95% CI (pp lift): [{np.quantile(b_diff, 0.025):.2f}, {np.quantile(b_diff, 0.975):.2f}] pp')\n\n"
-            "# Missing-denominator sensitivity matrix\n"
+            "print(f'Bootstrap 95% CI: [{np.quantile(b_diff, 0.025):.2f}, {np.quantile(b_diff, 0.975):.2f}] pp')\n\n"
             "views = [25_000, 40_000, 50_000, 60_000, 80_000]\n"
             "mat = pd.DataFrame(\n"
             "    [[round((4200 / tv - 4200 / cv_) * 100, 2) for tv in views] for cv_ in views],\n"
-            "    index=[f'Ctrl {v//1000}k' for v in views],\n"
-            "    columns=[f'Treat {v//1000}k' for v in views],\n"
+            "    index=[f'Ctrl {v//1000}k views' for v in views],\n"
+            "    columns=[f'Treat {v//1000}k views' for v in views],\n"
             ")\n"
-            "print('\\nTrue CTR Lift (pp) across unknown Control vs Treatment Page Views:')\n"
+            "print('\\nTrue Click-Rate Difference (pp) across unknown page-view counts:')\n"
             "print(mat)"
         )
     )
 
     cells.append(
         nbf.v4.new_markdown_cell(
-            "## Pass 9 & Pass 10 (Levels 9-10 - Adversarial CFO Decision, Kill Gates & All 8 Rubric Answers)\n\n"
-            "### Executive Recommendation\n"
-            "Do **not** ship Buy Now globally from click-only logs. Fix the 1.94x Buy Now server latency penalty "
-            "(median `0.149s` vs `0.077s`, and 2.0x slow-request incidents `>0.5s`), instrument product-page impression "
-            "logging, and run a 2-week exposure-tracked randomized A/B test with Mobile Safari pre-registered as the "
-            "primary heterogeneity stratum.\n\n"
-            "### All 8 Required Rubric Questions (Plain-English Answers)\n"
-            "1. **What does one row represent?** A single HTTP POST click request to Add to Cart or Buy Now, not a unique visitor or page view.\n"
-            "2. **Why 5,000 clicks but 4,200 visitors?** 736 visitors in treatment clicked 2 to 4 times (800 repeat clicks).\n"
-            "3. **Why keep only the first CTA click?** Aligns the analysis unit with the randomization unit (the visitor) so repeat clickers do not violate independence.\n"
-            "4. **Overall treatment Buy Now uptake:** `210 / 4,200` = **5.00%**.\n"
-            "5. **Mobile Safari vs Other visitors:** **14.93%** (`20/134`) vs **4.67%** (`190/4,066`), a **+10.26 pp** gap and **3.19x** relative rate (and **3.48x** within iOS phones alone: Safari 14.93% vs iOS Chrome 4.29%).\n"
-            "6. **What p < 0.05 suggests:** Fisher `p = 7.9e-6` means random sampling variation alone is an implausible explanation under a no-difference null; it does not prove causation or business ROI.\n"
-            "7. **Why this does not prove Safari caused it:** Browser choice was not randomized. Even controlling for iOS hardware, Safari users can differ in saved Apple Pay credentials or shopping habits.\n"
-            "8. **Extra data required for product-page conversion:** Page-view exposure logs for every visitor shown control or treatment (including non-clickers), plus completed checkout and order revenue events joined on `visitor_id`."
+            "## Pass 9 & Pass 10: Recommendation & Answers to All 8 Questions\n\n"
+            "### Recommendation\n"
+            "Do **not** roll out Buy Now to everyone yet. First fix the Buy Now endpoint speed (currently 149ms vs 77ms "
+            "median, with 2x as many slow requests over 500ms) and log every product-page view. Then run a proper "
+            "exposure-tracked A/B test so we can measure real conversion and completed orders.\n\n"
+            "### Answers to the 8 Assignment Questions\n"
+            "1. **What does one row represent?** One HTTP POST request when a visitor clicks Add to Cart or Buy Now (not a unique person and not a page view).\n"
+            "2. **Why 5,000 clicks but 4,200 visitors?** 736 visitors clicked between 2 and 4 times, adding 800 repeat clicks.\n"
+            "3. **Why keep only the first click?** One row per visitor matches how users were split into control vs treatment and avoids double-counting repeat clickers.\n"
+            "4. **Overall Buy Now share in treatment:** `210 / 4,200` = **5.00%**.\n"
+            "5. **Mobile Safari vs other visitors:** **14.93%** (`20/134`) vs **4.67%** (`190/4,066`) — `+10.26` percentage points higher and `3.19x` the rate. Even on iPhones alone, Safari (`14.93%`) beats iPhone Chrome (`4.29%`) by `3.48x`.\n"
+            "6. **What p < 0.05 suggests:** Fisher `p = 7.9e-6` means random sampling luck is a very weak explanation for a gap this size. It does not prove causation or profit.\n"
+            "7. **Why this does not prove Safari caused it:** Users were not randomly assigned to browsers. Even on iPhones, Safari users may have Apple Pay or saved cards set up differently than Chrome users.\n"
+            "8. **Extra data needed for product-page conversion:** A log of every visitor who viewed the control or treatment page (including people who never clicked), plus completed purchase records linked by `visitor_id`."
         )
     )
 
@@ -323,4 +320,4 @@ def build_notebook() -> Path:
 
 if __name__ == "__main__":
     out = build_notebook()
-    print("Built notebook:", out)
+    print("Built plain-English notebook:", out)
