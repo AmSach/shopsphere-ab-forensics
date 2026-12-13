@@ -98,8 +98,10 @@ def test_grokking_frontier_dashboard_and_linkedin_artifacts() -> None:
     dash_path = Path(PROJECT_ROOT) / "outputs" / "dashboard.html"
     post_path = Path(PROJECT_ROOT) / "LINKEDIN_POST.md"
     readme_path = Path(PROJECT_ROOT) / "README.md"
+    guide_path = Path(PROJECT_ROOT) / "docs" / "FIRST_PRINCIPLES_GUIDE.md"
     assert dash_path.exists()
     assert post_path.exists()
-    for doc in [post_path, readme_path]:
+    assert guide_path.exists()
+    for doc in [post_path, readme_path, guide_path]:
         text = doc.read_text(encoding="utf-8")
         assert "\u2014" not in text and "\u2013" not in text

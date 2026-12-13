@@ -40,7 +40,9 @@ This repo parses the raw logs, tests causal confounders on the same phone hardwa
 - `src/shopsphere_ab/train_gpu_suite.py` - GPU training suite (Track 1 classifier hill-climb, Track 2 Thompson Sampling / LinUCB / Neural Bandit, Track 3 latency predictor) with PyTorch backpropagation & gradient L2 norm logging.
 - `src/shopsphere_ab/grokking_and_bandit_sweep.py` - 1,200-epoch grokking stress test and bandit latency-cost frontier.
 - `outputs/dashboard.html` - Interactive single-file HTML dashboard with live bandit and CTR simulators.
-- `notebooks/shopsphere_10_pass_master_analysis.ipynb` - Self-contained Google Colab notebook.
+- `notebooks/shopsphere_simple_submission.ipynb` - Clean 6-cell standalone Colab notebook for class submission.
+- `notebooks/shopsphere_10_pass_master_analysis.ipynb` - Full 10-pass Colab notebook.
+- `docs/FIRST_PRINCIPLES_GUIDE.md` - Complete first-principles walkthrough of the entire codebase, math, and modification recipes.
 
 ## Quick Start
 
