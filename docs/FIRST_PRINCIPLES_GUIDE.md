@@ -1,556 +1,535 @@
-# ShopSphere A/B Test: Complete First-Principles Engineering Guide
+# ShopSphere A/B Test: Complete Hand-Holding Engineering Handbook
 
-This guide explains **everything** in this repository from zero. You do not need to know statistics, machine learning, or software architecture beforehand. By the end, you will understand what the data is, why every file exists, how every line of Python connects, and how to add your own features or change the models without breaking anything.
+This single document explains **everything** in `shopsphere-ab-forensics` from scratch. Nothing is left out or assumed. If you have never written Python, machine learning, statistics, or JavaScript before, you can still read this top to bottom, understand every file and line, run the demo live in front of your professor, answer every follow-up question, and edit or add features yourself.
 
 ---
 
 ## Table of Contents
 
-1. [What This Project Actually Is (Plain English)](#1-what-this-project-actually-is-plain-english)
-2. [The 7 First-Principles Ideas Behind Everything We Built](#2-the-7-first-principles-ideas-behind-everything-we-built)
-3. [Project Map: Folders, Layers, and Data Tables](#3-project-map-folders-layers-and-data-tables)
-4. [File-by-File Code Walkthrough](#4-file-by-file-code-walkthrough)
-   - [4.1 `parser.py`: Turning Raw Text Into Clean Tables](#41-parserpy-turning-raw-text-into-clean-tables)
-   - [4.2 `passes_core.py`: Passes 1 to 5 (Baseline, Repeats, iPhone Split, Server Speed, Bayesian)](#42-passes_corepy-passes-1-to-5-baseline-repeats-iphone-split-server-speed-bayesian)
-   - [4.3 `passes_advanced.py`: Passes 6 to 9 (ML Check, Resampling, Missing Views, 8 Answers)](#43-passes_advancedpy-passes-6-to-9-ml-check-resampling-missing-views-8-answers)
-   - [4.4 `pipeline.py`: Running All Passes and Saving JSON](#44-pipelinepy-running-all-passes-and-saving-json)
-   - [4.5 `train_gpu_suite.py`: GPU Models, Backpropagation, and Live Bandits](#45-train_gpu_suitepy-gpu-models-backpropagation-and-live-bandits)
-   - [4.6 `grokking_and_bandit_sweep.py`: The 1,200-Epoch Test and Latency-Cost Sweep](#46-grokking_and_bandit_sweeppy-the-1200-epoch-test-and-latency-cost-sweep)
-   - [4.7 `charts.py`, `dashboard.html`, Notebooks, and Tests](#47-chartspy-dashboardhtml-notebooks-and-tests)
-5. [Cookbook: How to Change Code and Add Your Own Features](#5-cookbook-how-to-change-code-and-add-your-own-features)
-6. [Common Mistakes and How to Avoid Them](#6-common-mistakes-and-how-to-avoid-them)
-7. [Live Hackathon Demo Playbook (Show, Run, and Edit on the Spot)](#7-live-hackathon-demo-playbook-show-run-and-edit-on-the-spot)
+1. [What This Project Is and Every Field in the Raw Logs](#1-what-this-project-is-and-every-field-in-the-raw-logs)
+2. [The 7 First-Principles Ideas Behind Every Check](#2-the-7-first-principles-ideas-behind-every-check)
+3. [Python, Pandas, Regex, ML, and JavaScript Cheat Sheet (From Zero)](#3-python-pandas-regex-ml-and-javascript-cheat-sheet-from-zero)
+4. [Project Map: Folders, Import Layers, and the 5 Data Tables](#4-project-map-folders-import-layers-and-the-5-data-tables)
+5. [Every File Explained Line by Line](#5-every-file-explained-line-by-line)
+   - [5.1 `src/shopsphere_ab/parser.py`](#51-srcshopsphere_abparserpy)
+   - [5.2 `src/shopsphere_ab/passes_core.py` (Passes 1 to 5)](#52-srcshopsphere_abpasses_corepy-passes-1-to-5)
+   - [5.3 `src/shopsphere_ab/passes_advanced.py` (Passes 6 to 9)](#53-srcshopsphere_abpasses_advancedpy-passes-6-to-9)
+   - [5.4 `src/shopsphere_ab/pipeline.py` (Pass 10 Orchestrator)](#54-srcshopsphere_abpipelinepy-pass-10-orchestrator)
+   - [5.5 `src/shopsphere_ab/train_gpu_suite.py` (RTX 5070 Models, Backprop, Bandits)](#55-srcshopsphere_abtrain_gpu_suitepy-rtx-5070-models-backprop-bandits)
+   - [5.6 `src/shopsphere_ab/grokking_and_bandit_sweep.py`](#56-srcshopsphere_abgrokking_and_bandit_sweeppy)
+   - [5.7 `src/shopsphere_ab/charts.py` (All 6 PNG Charts)](#57-srcshopsphere_abchartspy-all-6-png-charts)
+   - [5.8 `outputs/dashboard.html` (HTML, CSS, and JavaScript Simulators)](#58-outputsdashboardhtml-html-css-and-javascript-simulators)
+   - [5.9 Notebooks and Builders (`scripts/` and `notebooks/`)](#59-notebooks-and-builders-scripts-and-notebooks)
+   - [5.10 Automated Tests (`tests/test_ten_pass_forensics.py`)](#510-automated-tests-teststest_ten_pass_forensicspy)
+6. [Step-by-Step Setup and Run Guide (Windows, Linux, Google Colab)](#6-step-by-step-setup-and-run-guide-windows-linux-google-colab)
+7. [Cookbook: How to Edit Code and Add New Features Yourself](#7-cookbook-how-to-edit-code-and-add-new-features-yourself)
+8. [Professor Q&A Bank (All 8 Rubric Questions + 10 Tough Follow-Ups)](#8-professor-qa-bank-all-8-rubric-questions--10-tough-follow-ups)
+9. [Live Hackathon Demo Playbook and Common Mistakes](#9-live-hackathon-demo-playbook-and-common-mistakes)
 
 ---
 
-## 1. What This Project Actually Is (Plain English)
+## 1. What This Project Is and Every Field in the Raw Logs
 
-Imagine an online store called **ShopSphere** selling a kettle (`BC-K100`, BrewCraft Precision Pour-Over Kettle, Rs 4,499). They ran an A/B test on the product page:
+An online store called **ShopSphere** sells a kettle (`BC-K100`, BrewCraft Precision Pour-Over Kettle, Rs 4,499). They ran an A/B test on the kettle's product page:
 
-- **Control page (old page):** Shows one yellow button: **Add to Cart**.
-- **Treatment page (new page):** Shows two stacked buttons: **Add to Cart** plus a new orange button: **Buy Now**.
+- **Control page (old page):** Has one yellow button: **Add to Cart**.
+- **Treatment page (new page):** Has two stacked buttons: **Add to Cart** plus a new orange button: **Buy Now**.
 
-When someone clicks a button on a website, their browser sends a request to the web server (Nginx). The server writes **one text line** into a log file for every click. We were given two files in `data/`:
+Every time a visitor clicks a button, the store's Nginx web server writes **one line of text** to a log file. We have two raw files inside `data/`:
+- `data/control_add_to_cart_access.log`: `5,000` lines (Control clicks)
+- `data/treatment_add_to_cart_buy_now_access.log`: `5,000` lines (Treatment clicks)
 
-- `data/control_add_to_cart_access.log` (5,000 text lines)
-- `data/treatment_add_to_cart_buy_now_access.log` (5,000 text lines)
-
-Here is what one real line in the treatment log looks like:
+Here is one real line from `data/treatment_add_to_cart_buy_now_access.log` (line 4):
 
 ```text
 198.51.100.248 - - [01/Aug/2026:02:40:04 +0530] "POST /api/v1/checkout/buy-now/BC-K100 HTTP/2.0" 201 240 "https://www.shopsphere.example/product/brewcraft-precision-pour-over-kettle/BC-K100" "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36" rt=0.179 request_id=729b6035b12720e88817f5ba visitor_id=v_0f790aa0bcd7ec01 experiment=cart_button_v1 variant=treatment device=desktop browser=chrome cta=buy_now
 ```
 
-Notice two critical facts right away:
-1. Each line is **one button click**, not one person and not one page view.
-2. People who looked at the kettle page and left **without clicking anything** are **not in these files**.
+### Complete Raw Log Dictionary (15 Raw Fields + 9 Derived Fields)
 
-Our job is to answer three questions honestly:
-1. On the new page, did **Mobile Safari** users pick **Buy Now** more often than everyone else, and why?
-2. Did adding **Buy Now** slow down or break the server?
-3. What can we **not** claim from click-only logs?
+Every column you see in our Python tables comes directly from this dictionary:
 
----
+| Raw Field | Example Value | What It Means | Available Before Click? |
+| :--- | :--- | :--- | :---: |
+| `ip` | `198.51.100.248` | Visitor's IP address (IPv4 or IPv6 like `2001:db8:...`) | Yes |
+| `time` | `01/Aug/2026:02:40:04 +0530` | Date and time in India Standard Time (`+0530`) | Yes |
+| `method` | `POST` | HTTP request type (`POST` = sending an action) | Yes |
+| `path` | `/api/v1/checkout/buy-now/BC-K100` | Server URL called (`/cart/items/BC-K100` or `/checkout/buy-now/BC-K100`) | After click |
+| `protocol` | `HTTP/2.0` | Network version (`HTTP/1.1`, `HTTP/2.0`, `HTTP/3.0`) | Yes |
+| `status` | `201` | Server reply code (`201` = Created/OK, `400/409/429` = client error, `500/502` = server error) | **No (after click)** |
+| `bytes` | `240` | Response size in bytes sent back by server | **No (after click)** |
+| `referrer` | `https://www.shopsphere.example/product/...` | Page URL the visitor was on when clicking | Yes |
+| `user_agent` | `Mozilla/5.0 (Macintosh; ...)` | Browser self-description string (reveals OS + phone model + Chrome version) | Yes |
+| `rt` (`request_time`) | `0.179` | How many seconds the server took to answer (stopwatch time) | **No (after click)** |
+| `request_id` | `729b6035b12720e88817f5ba` | Unique ID for this single click | **No (after click)** |
+| `visitor_id` | `v_0f790aa0bcd7ec01` | Cookie/user ID for the person | Yes |
+| `experiment` | `cart_button_v1` | Name of the A/B test | Yes |
+| `variant` | `treatment` | Which page they got (`control` or `treatment`) | Yes |
+| `device` | `desktop` | `mobile` or `desktop` | Yes |
+| `browser` | `chrome` | `chrome`, `safari`, `opera`, `uc_browser`, `edge`, `firefox`, `samsung_internet`, `brave`, `other` | Yes |
+| `cta` (optional) | `buy_now` | Which button was clicked (`buy_now` or `add_to_cart`; missing in Control log!) | **Target label** |
 
-## 2. The 7 First-Principles Ideas Behind Everything We Built
+And here are the **9 extra columns** our `parser.py` computes from those raw fields:
+1. `timestamp`: `time` converted to timezone-aware UTC datetime so Python can sort chronologically.
+2. `ist_date`, `ist_hour`, `ist_dayofweek`: Calendar date, hour (`0..23`), and weekday (`0=Monday .. 6=Sunday`) in `Asia/Kolkata`.
+3. `operating_system`: `iOS`, `Android`, `Windows`, `macOS`, `Linux`, or `Other` (parsed from `user_agent`).
+4. `device_model`: Hardware tag like `iPhone_iOS_19_5`, `Android_SM-S938B`, `Windows_Desktop`, `Mac_Desktop`, `Linux_Desktop`.
+5. `is_ipv6`: `True` if `ip` contains `:` (IPv6 address), `False` if IPv4.
+6. `is_http_success`: `True` if `status` is between `200` and `299`.
+7. `is_buy_now`: `True` if `cta == "buy_now"`.
+8. `is_mobile_safari`: `True` if `device == "mobile"` and `browser == "safari"`.
 
-Forget textbook labels for a second. Every piece of math and code in this repository comes from 7 common-sense moves:
-
-### Idea 1: Count people, not button mashes
-Both files have `5,000` lines, yet only `4,200` unique `visitor_id` values. Why? Because `736` visitors on the treatment page clicked 2, 3, or 4 times (for example, `674` clicked twice, `60` clicked three times, `2` clicked four times). If one person clicks 4 times, they are still 1 person, not 4 people. So we sort every person's clicks from oldest to newest and keep only their **first click**.
-
-### Idea 2: The "slips of paper in a hat" luck check
-On the treatment page (`4,200` visitors):
-- `210` clicked **Buy Now** (`5.00%`).
-- `3,990` clicked **Add to Cart** (`95.00%`).
-
-Inside that group, Mobile Safari users clicked Buy Now `20` out of `134` times (`14.93%`), while everyone else clicked it `190` out of `4,066` times (`4.67%`).
-
-How do you check if `20 out of 134` could happen by pure luck? Put `4,200` paper slips in a hat: `210` say "Buy Now" and `3,990` say "Add to Cart." Shake the hat, pull `134` slips blindfolded, and count how many say "Buy Now." Repeat that thousands of times. Under pure luck, pulling `20` or more happens less than `8` times in a million (`p = 7.89e-6`). That is all Fisher's exact test and permutation testing are doing.
-
-### Idea 3: Test your own excuse on the exact same phone
-Whenever Safari scores high on an e-commerce site, people say: "Safari just means rich iPhone users."
-
-Instead of guessing, look inside the `user_agent` text of the logs. Some iPhone owners used Safari, and some iPhone owners used Chrome:
-- **iPhone + Safari:** `20` Buy Now out of `134` = **`14.93%`**
-- **iPhone + Chrome:** `6` Buy Now out of `140` = **`4.29%`**
-
-Same Apple hardware, **3.48x gap** (`p = 0.0033`). That kills the "it is just iPhone ownership" excuse. It points to browser-specific causes (like Safari Apple Pay / AutoFill or how Safari's bottom bar places the button near the thumb).
-
-### Idea 4: Check the stopwatch for each button separately
-Every line records `rt=...` (server response time in seconds). If you average the whole treatment log, it looks fast (`0.080s` median vs `0.075s` in control) because `95%` of treatment clicks are still Add to Cart.
-
-When you split by which button was clicked:
-- **Treatment Add to Cart** (`/api/v1/cart/items/BC-K100`): `0.077s` median (`77 ms`), `0.190s` p95
-- **Treatment Buy Now** (`/api/v1/checkout/buy-now/BC-K100`): `0.149s` median (`149 ms`), `0.266s` p95 (**1.94x slower**)
-- **Slow spikes (`rt > 0.5s`):** `53` in control vs **`106` in treatment** (doubled).
-
-### Idea 5: Build a point system on unseen people, and catch cheating
-Suppose you want a computer program to guess *before a visitor clicks* whether they will pick Buy Now (`1`) or Add to Cart (`0`):
-1. Give the computer **only pre-click clues** (`device`, `browser`, `os`, `protocol`, `hour`, etc.).
-2. Hide 20% of visitors as a blind exam, train on the other 80%, and repeat 5 times (`5-fold cross-validation`).
-3. Measure how well the guesses rank real Buy Now clickers (`ROC-AUC`, where `0.50` is a coin flip and `1.00` is a mind reader).
-
-What happens? Every honest model tops out around `0.555` (`LogisticRegression` = `0.5551`, `LightGBM` = `0.5544`, `PyTorch ResNet` = `0.5490`), because even inside Mobile Safari, `85%` of users still pick Add to Cart.
-
-Now watch the **cheating trap**: if you accidentally include `request_time` (`rt`) in the clues, XGBoost jumps to **`0.8592` AUC** (`0.8436` in the simpler 5-feature notebook). Why? Because the Buy Now server endpoint takes twice as long (`149ms` vs `77ms`), so XGBoost peeks at the stopwatch *after* the click happened. In production, you do not have the server's response time before the user clicks.
-
-### Idea 6: A live scoreboard that turns Buy Now ON or OFF per group
-Showing Buy Now has an upside (some users click Buy Now) and a downside (slow server responses over `100ms` frustrate people). If you weight each click as `+1.0` and subtract `lambda * max(0, rt - 0.10)` for slow loads, a live scoreboard (Thompson Sampling) tests each `os|browser` group as visitors arrive.
-- When `lambda = 0.0` or `0.5`, showing Buy Now to everyone is still fine (`+210.0` and `+106.14`).
-- When `lambda = 1.0`, showing Buy Now to low-uptake groups like `Windows|chrome` (`1.64%` Buy Now) loses points to server delay. Thompson Sampling turns Buy Now **OFF** for weak groups and keeps it **ON** for strong groups (`iOS|safari`), scoring **`12.14` vs `2.27`** (`5.3x` better than showing Buy Now to 100% of users).
-
-### Idea 7: Refuse to lie about missing page views
-Both logs stop at `4,200` clicking visitors. We have **zero** count of how many total people opened the kettle page.
-- If `50,000` people viewed Control (`8.40%` click rate) and `50,000` viewed Treatment (`8.40%` click rate), true lift is `0.00 pp`.
-- If `40,000` viewed Control (`10.50%`) and `50,000` viewed Treatment (`8.40%`), true lift is **`-2.10 pp` (worse!)**.
-
-Without page-view (impression) counts and completed-order records, you cannot claim Buy Now increased total conversion or revenue.
+### What Is Missing From the Logs?
+People who opened the kettle page and left **without clicking either button** never trigger a `POST` request, so they are **not in these files**. Because we only see clickers (`4,200` in Control, `4,200` in Treatment) and do not know total page views or completed payments, we cannot measure true product-page conversion rate or sales revenue.
 
 ---
 
-## 3. Project Map: Folders, Layers, and Data Tables
+## 2. The 7 First-Principles Ideas Behind Every Check
+
+Every fancy test or model in this project boils down to 7 common-sense moves:
+
+1. **Count people, not button mashes:** Each file has `5,000` clicks from `4,200` unique visitors (`736` treatment visitors clicked 2 to 4 times). Sorting by time and keeping only each visitor's **first click** gives 1 row per person (`4,200` per arm, `0` people appearing in both arms).
+2. **The "paper slips in a hat" luck check:** Put `4,200` slips in a hat (`210` Buy Now, `3,990` Add to Cart). Pull `134` slips blindfolded (matching Mobile Safari's size). Seeing `20` or more Buy Now slips by pure luck happens `7.89` times in a million (`p = 7.89e-6`). That proves the gap in this sample is not random luck.
+3. **Test your own excuse on the same phone:** People guess "Safari is higher just because iPhones cost more." In `user_agent`, iPhone users used **both** Safari and Chrome:
+   - iOS Mobile Safari: `20 / 134` = **`14.93%`**
+   - iOS Mobile Chrome: `6 / 140` = **`4.29%`**
+   Same hardware, **`3.48x` gap** (`p = 0.00335`). So it is not just iPhone wealth.
+4. **Check the server stopwatch per button:** Treatment looks normal overall (`0.080s` median vs `0.075s` control) because `95%` of treatment clicks are still Add to Cart. Splitting by endpoint reveals `/api/v1/checkout/buy-now/BC-K100` takes **`0.149s` median** (**`1.94x` slower** than `0.077s` Add to Cart), and slow requests over half a second (`> 0.5s`) **doubled** (`106` in treatment vs `53` in control).
+5. **Predict honestly without peeking at the stopwatch:** Using only info known *before* clicking, tuned `LogisticRegression` hits `0.5551` ROC-AUC (or `0.5718` in the simpler 5-feature notebook). Even a 1,200-epoch neural net on an RTX 5070 cannot get higher validation AUC (`0.4805` to `0.5148`) because `85%` of Mobile Safari users still click Add to Cart. Any model hitting `0.85+` AUC (`0.8592` in Pass 6, `0.8436` in the simple notebook) is **cheating** by reading `request_time` after the click.
+6. **Live ON/OFF scoreboard (Bandits):** When slow checkouts carry a latency penalty (`lambda` per second over `0.10s`), showing Buy Now to low-uptake groups like `Windows | chrome` (`1.64%`) hurts net utility. At `lambda = 1.0`, Thompson Sampling turns Buy Now off on weak groups and beats showing it to 100% of users by **`5.3x`** (`12.14` vs `2.27`).
+7. **Bounds for the missing page views:** Without total page-view counts, `4,200` clickers per arm could mean `+8.4 pp` lift, `0.0 pp`, or `-8.4 pp` depending on whether Control had more or fewer page views.
+
+---
+
+## 3. Python, Pandas, Regex, ML, and JavaScript Cheat Sheet (From Zero)
+
+If you read the code and wonder what a strange keyword or symbol does, look it up right here:
+
+### Python & Regex Building Blocks
+- **`Path("data/file.log")` (`pathlib.Path`):** Safe cross-platform file paths that work on both Windows (`\`) and Linux (`/`).
+- **`@dataclass(frozen=True)` (`parser.py:28`):** A simple read-only container class (`ExperimentDatasets`) that bundles our 5 tables together so functions cannot accidentally overwrite them.
+- **`re.compile(r"...")` (`parser.py:15`):** Pre-builds a text template.
+  - `^` = start of line, `$` = end of line.
+  - `\S+` = one or more characters that are not a space.
+  - `\d+` = one or more digits (`0-9`).
+  - `[^\]]+` = one or more characters that are not `]`.
+  - `(?P<ip>\S+)` = save the matched word under the name `"ip"`.
+  - `(?: cta=(?P<cta>[a-z_]+))?` = optional block (because Control lines have no `cta=`).
+- **`lambda s: ...`:** A tiny unnamed one-line function. For example, `lambda s: s.quantile(0.95)` takes a column `s` and returns its 95th percentile.
+- **`set(a) & set(b)`:** Set intersection. Gives every ID that exists in **both** `a` and `b`. Used to prove `0` visitors crossed between Control and Treatment.
+
+### Pandas Table Tricks
+- **`pd.DataFrame(rows)`:** Turns a list of dictionaries into an Excel-like table.
+- **`.astype(int)` / `.astype(float)`:** Converts text `"201"` into the real number `201` so Python can add and average it.
+- **`.fillna("add_to_cart")`:** Replaces empty/missing cells (`NaN`) with `"add_to_cart"`.
+- **`.sort_values("timestamp")` + `.drop_duplicates(subset=["variant", "visitor_id"], keep="first")`:** Sorts oldest-to-newest, then drops repeat clicks per person within each arm.
+- **`df[df["variant"] == "treatment"]`:** Keeps only rows where `variant` equals `"treatment"`.
+- **`df.groupby("group")["buy_now"].agg(...)`:** Splits the table into one bucket per group and runs summaries (`count`, `sum`, `mean`, `median`) inside each bucket.
+- **`pd.crosstab(row_col, col_col)`:** Builds a 2D frequency count grid (contingency table) like `Mobile Safari` vs `Other` against `buy_now` vs `add_to_cart`.
+- **`.loc[row_name, col_name]` vs `.iloc[row_index]`:** `.loc` looks up by label (`"Mobile Safari"`), while `.iloc` looks up by integer position (`0`, `1`, `2` used when slicing CV train/val index arrays).
+
+### Scikit-Learn, XGBoost, and PyTorch Building Blocks
+- **`StratifiedKFold(n_splits=5)`:** Splits `4,200` visitors into 5 equal chunks of `840` where **every chunk keeps the exact same `5%` share of Buy Now clicks**. Trains on 4 chunks, tests on the hidden 5th chunk, and rotates 5 times.
+- **`OneHotEncoder(handle_unknown="ignore")`:** Converts text like `browser="safari"` into `0/1` columns (`browser_safari=1`, `browser_chrome=0`). `handle_unknown="ignore"` prevents crashes if a rare browser appears only in a test fold.
+- **`StandardScaler()`:** Shifts numeric columns to mean `0` and standard deviation `1` so large numbers like `browser_major=152` do not drown out `0/1` flags.
+- **`ColumnTransformer` + `Pipeline`:** Glues preprocessing (`OneHotEncoder` + `StandardScaler`) together with the model (`LogisticRegression` or `XGBClassifier`) so preprocessing **only learns from training folds**, never leaking test fold info.
+- **`cross_val_predict(..., method="predict_proba")[:, 1]`:** Runs 5-fold CV and returns out-of-fold predicted probabilities (`0.0` to `1.0`) for class `1` (`buy_now`).
+- **`roc_auc_score(y, probs)`:** Measures ranking quality (`0.50` = coin flip, `1.00` = perfect). Used instead of accuracy because `95%` of clicks are `0`.
+- **`torch.tensor(..., device=DEVICE)`:** Moves a NumPy array onto the RTX 5070 GPU (`"cuda"`) as 32-bit floats (`float32`).
+- **`nn.Module` (`TabularResNet`):** Defines a neural network blueprint (`__init__` creates layers; `forward(x)` defines how data flows through them).
+- **The 4-line PyTorch training heartbeat (`train_gpu_suite.py:191-204`):**
+  1. `optimizer.zero_grad()` (clear old gradient memory)
+  2. `logits = model(x)` -> `loss = loss_fn(logits, y)` (make guess + measure error)
+  3. `loss.backward()` (walk backward through layers to compute which way to nudge every weight)
+  4. `optimizer.step()` (update weights)
+
+### Browser HTML / JavaScript Building Blocks (`outputs/dashboard.html`)
+- **CSS `:root { --bg: #0b0d12; }`:** Reusable color variables so the whole page shares one consistent dark theme.
+- **`document.getElementById("lam-slider")`:** Grabs an HTML element (like a slider or text span) by its `id` so JavaScript can read its value or change its text.
+- **`.addEventListener("input", updateBandit)`:** Tells the browser: "Every single time the user drags this slider, immediately run `updateBandit()`."
+- **`.textContent` vs `.innerHTML`:** `.textContent` updates plain text (like `"12.14"`), while `.innerHTML` builds the table `<tr><td>...</td></tr>` rows dynamically.
+
+---
+
+## 4. Project Map: Folders, Import Layers, and the 5 Data Tables
 
 ```text
 shopsphere-ab-forensics/
-|-- data/                                   # Layer 0: Untouched raw Nginx text logs (5,000 lines each)
-|   |-- control_add_to_cart_access.log
-|   +-- treatment_add_to_cart_buy_now_access.log
+|-- data/
+|   |-- control_add_to_cart_access.log             # 5,000 raw control click lines
+|   +-- treatment_add_to_cart_buy_now_access.log   # 5,000 raw treatment click lines
 |-- src/shopsphere_ab/
-|   |-- __init__.py                         # Package exports
-|   |-- parser.py                           # Layer 1: Reads raw logs -> builds 5 clean DataFrames
-|   |-- passes_core.py                      # Layer 2A: Passes 1 to 5 (stats, iOS check, latency, Bayes)
-|   |-- passes_advanced.py                  # Layer 2A: Passes 6 to 9 (ML/leakage, bootstrap, bounds, 8 answers)
-|   |-- pipeline.py                         # Layer 3: Runs Passes 1-9 -> writes outputs/ten_pass_results.json
-|   |-- train_gpu_suite.py                  # Layer 2B: GPU ML hill-climb, bandits, latency predictor
-|   |-- grokking_and_bandit_sweep.py        # Layer 2B: 1,200-epoch grokking test + lambda frontier sweep
-|   +-- charts.py                           # Layer 4: Reads JSON + DataFrames -> draws 6 PNG charts
+|   |-- __init__.py                                # Exports DEFAULT_*_LOG and load_experiment_datasets
+|   |-- parser.py                                  # Layer 1: Log parsing, OS/model extraction, 1st-click dedup
+|   |-- passes_core.py                             # Layer 2A: Passes 1 to 5
+|   |-- passes_advanced.py                         # Layer 2A: Passes 6 to 9
+|   |-- pipeline.py                                # Layer 3: Runs Passes 1-9 -> outputs/ten_pass_results.json
+|   |-- train_gpu_suite.py                         # Layer 2B: GPU ML hill-climb, bandits, latency predictor
+|   |-- grokking_and_bandit_sweep.py               # Layer 2B: 1,200-epoch grokking test + lambda frontier
+|   +-- charts.py                                  # Layer 4: Generates 6 PNG charts in outputs/charts/
 |-- scripts/
-|   |-- build_colab_notebook.py             # Generates the full 10-pass Colab notebook
-|   +-- build_simple_notebook.py            # Generates the clean 6-cell submission notebook
+|   |-- build_simple_notebook.py                   # Generates notebooks/shopsphere_simple_submission.ipynb
+|   +-- build_colab_notebook.py                    # Generates notebooks/shopsphere_10_pass_master_analysis.ipynb
 |-- notebooks/
-|   |-- shopsphere_10_pass_master_analysis.ipynb
-|   +-- shopsphere_simple_submission.ipynb  # Recommended standalone notebook for class submission
+|   |-- shopsphere_simple_submission.ipynb         # Clean 6-cell standalone class submission notebook
+|   +-- shopsphere_10_pass_master_analysis.ipynb   # Full 10-pass standalone Colab notebook
 |-- outputs/
-|   |-- ten_pass_results.json               # Saved outputs of Passes 1-9
-|   |-- gpu_training_results.json           # Saved outputs from ChaosForce RTX 5070 run
-|   |-- grokking_and_bandit_results.json    # Saved 1,200-epoch + frontier sweep outputs
-|   |-- dashboard.html                      # Interactive HTML dashboard (open in any browser)
-|   +-- charts/01..06_*.png                 # All 6 generated figures
+|   |-- ten_pass_results.json                      # Saved results from pipeline.py
+|   |-- gpu_training_results.json                  # Saved RTX 5070 results from train_gpu_suite.py
+|   |-- grokking_and_bandit_results.json           # Saved RTX 5070 grokking + frontier results
+|   |-- dashboard.html                             # Interactive browser dashboard (zero build step)
+|   +-- charts/01..06_*.png                        # All 6 generated dark-theme charts
 |-- tests/
-|   +-- test_ten_pass_forensics.py          # Automated verification checks (pytest)
+|   +-- test_ten_pass_forensics.py                 # 4 pytest tests verifying data, stats, ML, and docs
 |-- docs/
-|   +-- FIRST_PRINCIPLES_GUIDE.md           # This guide
-|-- README.md
-+-- LINKEDIN_POST.md
+|   +-- FIRST_PRINCIPLES_GUIDE.md                  # This complete handbook
+|-- README.md                                      # Repo overview + embedded charts
++-- LINKEDIN_POST.md                               # Ready-to-post project summary
 ```
 
-### Dependency Rule (Why Nothing Gets Tangled)
-Code only imports **downward**:
-- `parser.py` imports **nothing** from the rest of the repo.
-- `passes_core.py`, `passes_advanced.py`, `train_gpu_suite.py` import only `parser.py` (`ExperimentDatasets`).
-- `grokking_and_bandit_sweep.py` imports `parser.py` and reuses `build_rich_features`, `TabularResNet`, `CAT_COLS`, `NUM_COLS`, `DEVICE` from `train_gpu_suite.py` (never duplicating feature code).
+### Strict Downward Dependency Rule
+Imports never loop backward:
+- `parser.py` imports **zero** project files.
+- `passes_core.py`, `passes_advanced.py`, `train_gpu_suite.py` import only `parser.py`.
+- `grokking_and_bandit_sweep.py` imports `parser.py` and reuses `build_rich_features`, `TabularResNet`, `CAT_COLS`, `NUM_COLS`, `DEVICE` from `train_gpu_suite.py`.
 - `pipeline.py` calls `parser.py` -> `passes_core.py` -> `passes_advanced.py`.
-- `charts.py` reads the JSON files and `ExperimentDatasets` to draw images.
+- `charts.py` reads the JSON files + `ExperimentDatasets` + `run_all_passes()`.
 
-### The 5 Tables Inside `ExperimentDatasets` (Built by `parser.py`)
+### The 5 Tables Inside `ExperimentDatasets` (`parser.py:29-37`)
 
-When `load_experiment_datasets()` runs, it returns an immutable `ExperimentDatasets` object (`src/shopsphere_ab/parser.py:29-37`) holding 5 pandas tables:
-
-| Attribute | Rows | What Each Row Is | How It Is Created |
-| :--- | :---: | :--- | :--- |
-| `control_clicks` | `5,000` | 1 click on Control page | Parsed from `control_add_to_cart_access.log`; missing `cta` filled with `"add_to_cart"` |
-| `treatment_clicks` | `5,000` | 1 click on Treatment page | Parsed from `treatment_add_to_cart_buy_now_access.log`; `cta` is `"add_to_cart"` (`4,750`) or `"buy_now"` (`250`) |
-| `combined_clicks` | `10,000` | Both logs stacked together | `pd.concat([control_clicks, treatment_clicks])`; used for server latency and error counts |
-| `visitor_first_clicks` | `8,400` | First chronological click per visitor (`4,200` ctrl + `4,200` treat) | Sorted by `timestamp` (mergesort), then `.drop_duplicates(subset=["variant", "visitor_id"], keep="first")` |
-| `treatment_visitors` | `4,200` | First click of each unique Treatment visitor | Filtered `variant == "treatment"`, adds `visitor_group` (`"Mobile Safari"` vs `"Other visitors"`) |
+| Attribute | Rows | Description |
+| :--- | :---: | :--- |
+| `control_clicks` | `5,000` | Every line from `control_add_to_cart_access.log`, `cta` filled as `"add_to_cart"` |
+| `treatment_clicks` | `5,000` | Every line from `treatment_add_to_cart_buy_now_access.log` (`4,750` `add_to_cart`, `250` `buy_now`) |
+| `combined_clicks` | `10,000` | `control_clicks` + `treatment_clicks` stacked together |
+| `visitor_first_clicks` | `8,400` | Sorted by `timestamp` (`mergesort`), 1st click per `(variant, visitor_id)` (`4,200` ctrl + `4,200` treat) |
+| `treatment_visitors` | `4,200` | Only `variant == "treatment"` from `visitor_first_clicks`, plus `visitor_group` (`"Mobile Safari"` vs `"Other visitors"`) |
 
 ---
 
-## 4. File-by-File Code Walkthrough
+## 5. Every File Explained Line by Line
 
-### 4.1 `parser.py`: Turning Raw Text Into Clean Tables
+### 5.1 `src/shopsphere_ab/parser.py`
 
-Location: `src/shopsphere_ab/parser.py`
-
-1. **`NGINX_LOG_PATTERN` (lines 15-25):**
-   A compiled regular expression (`re.compile`) that matches one full log line from start (`^`) to end (`$`):
-   - `(?P<name>...)` creates a **named group**. Calling `regex_match.groupdict()` turns the matched text line straight into a Python dictionary like `{"ip": "...", "status": "201", ...}`.
-   - `\S+` grabs non-space text (`ip`, `method`, `path`, `request_time`, `request_id`, `visitor_id`, `experiment`, `variant`, `device`).
-   - `\[(?P<time>[^\]]+)\]` matches `[` then everything that is not `]` then `]`.
-   - `"(?P<referrer>[^"]*)"` matches quoted strings without spilling across quotes.
-   - `(?: cta=(?P<cta>[a-z_]+))?$` is an **optional non-capturing outer group** (`?` at the end). Control log lines have no `cta=` tag, while treatment lines end with `cta=add_to_cart` or `cta=buy_now`. One pattern handles both files cleanly.
-
-2. **`extract_operating_system(user_agent)` (lines 40-52) and `extract_device_model(user_agent)` (lines 55-71):**
-   - Checks `user_agent` substrings (`"iPhone"`/`"iPad"` -> `"iOS"`, `"Android"` -> `"Android"`, `"Windows"` -> `"Windows"`, `"Macintosh"` -> `"macOS"`, `"Linux"` -> `"Linux"`).
-   - Pulls iOS version (`iPhone_iOS_19_5`) or Android hardware code (`Android_SM-S938B`, `Android_V2407`, `Android_Pixel 9`).
-
-3. **`read_nginx_log(log_path)` (lines 74-121):**
-   - Loops through every line; counts any line failing `NGINX_LOG_PATTERN` in `unparsed_count` (both logs have `0` unparsed lines).
-   - Converts `status` and `bytes` to `int`, `request_time` to `float`, and `time` to UTC `timestamp`.
-   - Calls `.fillna("add_to_cart")` on `cta` (line 105) so control rows all get `"add_to_cart"`.
-   - Converts UTC timestamps to `Asia/Kolkata` (`+0530`, matching the log timezone) to derive `ist_date`, `ist_hour`, `ist_dayofweek`.
-   - Adds helper boolean columns: `is_ipv6`, `is_http_success` (`200 <= status <= 299`), `is_buy_now`, and `is_mobile_safari`.
-
-4. **`load_experiment_datasets(...)` (lines 124-161):**
-   - Calls `read_nginx_log` on both files.
-   - Sorts `combined_clicks` by `timestamp` using `kind="mergesort"` (a stable sort) and deduplicates on `["variant", "visitor_id"]`, keeping `"first"`.
-   - Slices `treatment_visitors` and adds `visitor_group` (`"Mobile Safari"` vs `"Other visitors"`).
+1. **Lines 11-13 (`PROJECT_ROOT`, `DEFAULT_*_LOG`):** Uses `Path(__file__).resolve().parents[2]` to walk two folders up from `src/shopsphere_ab/parser.py` to the repo root, then points to `data/*.log`. Works identically on Windows and Linux without hardcoding `E:\...` or `/mnt/e/...`.
+2. **Lines 15-25 (`NGINX_LOG_PATTERN`):** Compiles the regex matching every raw line. Because `(?: cta=(?P<cta>[a-z_]+))?$` is optional, both Control (no `cta=`) and Treatment (`cta=...`) parse with `0` errors.
+3. **Lines 40-52 (`extract_operating_system`):** Checks `user_agent` substrings in order: `iPhone`/`iPad` -> `iOS`, `Android` -> `Android`, `Windows` -> `Windows`, `Macintosh` -> `macOS`, `Linux` -> `Linux`, else `Other`. (Checking `iPhone` and `Android` *before* `Linux` matters because Android user agents often contain `"Linux; Android 16"`!)
+4. **Lines 55-71 (`extract_device_model`):** Pulls `iPhone_iOS_19_5` or `Android_SM-S938B` / `Android_V2407` / `Android_Pixel 9` from `user_agent` via regex.
+5. **Lines 74-121 (`read_nginx_log`):** Loops through lines, collects `match.groupdict()`, casts `status`/`bytes`/`request_time`/`timestamp`, sets `.fillna("add_to_cart")`, converts UTC to `Asia/Kolkata` (`ist_date`, `ist_hour`, `ist_dayofweek`), and adds `is_ipv6`, `is_http_success`, `is_buy_now`, `is_mobile_safari`.
+6. **Lines 124-161 (`load_experiment_datasets`):** Loads both files, concatenates into `combined_clicks`, sorts chronologically (`kind="mergesort"`), deduplicates to 1st click per `(variant, visitor_id)`, slices `treatment_visitors`, and returns `ExperimentDatasets`.
 
 ---
 
-### 4.2 `passes_core.py`: Passes 1 to 5 (Baseline, Repeats, iPhone Split, Server Speed, Bayesian)
+### 5.2 `src/shopsphere_ab/passes_core.py` (Passes 1 to 5)
 
-Location: `src/shopsphere_ab/passes_core.py`
-
+- **`compute_wilson_interval(successes, trials)` (lines 15-32):** Computes a 95% binomial confidence interval that never goes below `0%` or breaks when `successes == 0` (unlike the naive `p +/- 1.96*SE` formula).
+- **`compute_e_value(risk_ratio)` (lines 35-39):** Computes `RR + sqrt(RR * (RR - 1))`. Measures how strong an unmeasured confounder would need to be to explain away an observed risk ratio.
 - **Pass 1 (`run_pass_1_baseline`, lines 45-112):**
-  Replicates the assignment baseline: checks `5,000` rows per arm, `4,200` unique visitors per arm, `0` crossover (`len(control_visitor_ids & treatment_visitor_ids)`), `5.00%` overall Buy Now (`210/4,200`), `14.93%` Mobile Safari (`20/134`) vs `4.67%` Other (`190/4,066`), `+10.25` pp difference (`10.25` from unrounded subtraction, `10.26` from rounded subtraction), `3.19x` relative rate, Fisher `OR = 3.579`, `p = 7.89e-6`, plus variant-level guardrails (`96.30%` vs `96.12%` HTTP success, `0.075s` vs `0.080s` median).
-
+  - Verifies `5,000` rows per arm, `4,200` unique visitors per arm, `0` crossover (`len(control_visitor_ids & treatment_visitor_ids)`).
+  - Computes `5.00%` overall Buy Now (`210 / 4,200`), Mobile Safari `14.93%` (`20 / 134`) vs Other `4.67%` (`190 / 4,066`), `+10.25 pp` (`3.19x`).
+  - Builds 2x2 table via `pd.crosstab(...).loc[["Mobile Safari", "Other visitors"], ["buy_now", "add_to_cart"]]` and runs `fisher_exact` (`OR = 3.579`, `p = 7.89e-6`).
+  - Computes variant guardrails (`control`: `96.30%` HTTP success, `0.075s` median, `0.172s` p95; `treatment`: `96.12%` success, `0.080s` median, `0.2001s` p95).
 - **Pass 2 (`run_pass_2_forensics`, lines 118-174):**
-  Inspects the `736` repeat treatment visitors (`674` with 2 clicks, `60` with 3 clicks, `2` with 4 clicks; `3,464` clicked once). Counts how many switched CTA (`0` out of `736`), how many started with a non-201 error (`26`), median time between first and last click (`9.3` days), protocol split (`HTTP/1.1`, `HTTP/2.0`, `HTTP/3.0`), and IPv6 vs IPv4 Buy Now rate (`4.89%` vs `5.01%`).
-
+  - Filters `treatment_clicks` for `visitor_id` occurring `> 1` time (`736` repeat visitors: `674` clicked 2x, `60` clicked 3x, `2` clicked 4x; `3,464` clicked 1x).
+  - Checks `unique_ctas > 1`: **`0` out of `736` ever switched CTA**. `26` started with a non-`201` error; median span between first and last click is `9.3` days.
+  - Checks protocol mix (`HTTP/2.0` ~`88%` to `91%`) and IPv6 vs IPv4 (`4.89%` vs `5.01%`).
 - **Pass 3 (`run_pass_3_causal`, lines 180-261):**
-  1. Isolates `operating_system == "iOS"` and `device == "mobile"`, compares `safari` (`20/134 = 14.93%`) vs `chrome` (`6/140 = 4.29%`) via `fisher_exact` (`OR = 3.918`, `p = 0.00335`, `3.48x` relative risk).
-  2. Computes `compute_e_value` (`6.42` within iOS, `5.84` overall): how strong an unmeasured confounder would need to be to erase the gap.
-  3. Checks `desktop + chrome` by OS (`Windows` `1.64%` vs `macOS` `6.40%` vs `Linux` `5.56%`).
-  4. Computes `compute_wilson_interval` (`95%` confidence bounds that stay valid near `0%` and for small `n`) across every `operating_system x device x browser` segment.
-
+  - Isolates `operating_system == "iOS"` & `device == "mobile"`: `safari` `20/134` (`14.93%`) vs `chrome` `6/140` (`4.29%`), Fisher `OR = 3.918`, `p = 0.00335`, `3.48x` relative risk, E-value `6.42` (overall Safari E-value `5.84`).
+  - Isolates `desktop + chrome`: `Windows` `1.64%` (`4/244`) vs `macOS` `6.40%` (`16/250`) and `Linux` `5.56%` (`15/270`).
+  - Generates `full_segment_table` with Wilson 95% CIs for every `operating_system x device x browser` cell.
 - **Pass 4 (`run_pass_4_sre_latency`, lines 267-348):**
-  Groups `request_time` by `["variant", "cta"]`:
-  - `control | add_to_cart`: `0.075s` median, `0.172s` p95, `53` requests `> 0.5s`
-  - `treatment | add_to_cart`: `0.077s` median, `0.190s` p95, `101` requests `> 0.5s`
-  - `treatment | buy_now`: `0.149s` median (`1.94x` slower than treatment Add to Cart), `0.266s` p95, `5` requests `> 0.5s` (`106` total slow requests in treatment vs `53` in control).
-  Runs `mannwhitneyu` (non-parametric rank test because latency is skewed) and builds `error_taxonomy` (`201`, `400`, `409`, `429`, `500`, `502`).
-
+  - Splits latency by `["variant", "cta"]`: `control|add_to_cart` (`0.075s` median, `53` slow `> 0.5s`), `treatment|add_to_cart` (`0.077s` median, `101` slow `> 0.5s`), `treatment|buy_now` (`0.149s` median = `1.94x` slower, `0.266s` p95, `5` slow `> 0.5s`; `106` total slow in treatment vs `53` in control).
+  - Runs `mannwhitneyu` on `buy_now` vs `treatment add_to_cart` latency and `chi2_contingency` on slow-spike counts.
+  - Lists top slow dates (`top_slow_incident_days`) and full HTTP `status` breakdown (`error_taxonomy`).
 - **Pass 5 (`run_pass_5_bayesian`, lines 354-439):**
-  1. Draws `100,000` random samples from `Beta(1 + successes, 1 + failures)` for Mobile Safari and Other visitors, giving `P(Safari > Other) = 0.99999` and `95%` credible lift `[5.16, 17.25]` pp.
-  2. Applies **Empirical Bayes shrinkage** with prior strength `M = 40` centered at the global `5.0%` rate (`alpha_prior = 0.05 * 40 = 2.0`, `beta_prior = 38.0`). Why? If `desktop | safari` has `0` out of `5` clicks, reporting `"0.00%"` is noisy; adding `40` pseudo-visitors pulls tiny cells safely toward the `5%` average while barely moving `mobile | chrome` (`n = 2,961`).
+  - Draws `100,000` samples from `Beta(1 + k, 1 + n - k)` for Mobile Safari and Other visitors: `P(Safari > Other) = 0.99999`, `95%` credible lift `[5.16, 17.25]` pp.
+  - Applies Empirical Bayes shrinkage (`prior_strength = 40.0` centered at global `5.0%` rate) so tiny cells (`desktop | safari`, `n=5`, raw `0%`) pull cleanly toward `~4.4%` instead of reporting extreme noise.
 
 ---
 
-### 4.3 `passes_advanced.py`: Passes 6 to 9 (ML Check, Resampling, Missing Views, 8 Answers)
-
-Location: `src/shopsphere_ab/passes_advanced.py`
+### 5.3 `src/shopsphere_ab/passes_advanced.py` (Passes 6 to 9)
 
 - **Pass 6 (`run_pass_6_ml_and_leakage`, lines 27-231):**
-  Benchmarks 5-fold `StratifiedKFold` out-of-fold predictions (`cross_val_predict`) using pre-click columns (`device`, `browser`, `operating_system`, `protocol`, `ist_hour`, `ist_dayofweek`, `is_ipv6`):
-  - Compares `LogisticRegression`, `XGBClassifier`, `MLPClassifier`, and `LinearRegression` (proving OLS produces invalid negative probabilities `< 0` on a 5% binary target).
-  - Then deliberately leaks `request_time`, `bytes`, and `status` into `leaked_xgb` to show how easy it is to fake `> 0.84` AUC (`0.8592` in `ten_pass_results.json`) if you forget causal boundaries.
-  - Fits `LogisticRegression(C=0.5)` on pre-click data and converts coefficients to `odds_ratio = exp(coef)` to rank drivers.
-
+  - Runs 5-fold `StratifiedKFold` `cross_val_predict` on pre-click features (`device`, `browser`, `operating_system`, `protocol`, `ist_hour`, `ist_dayofweek`, `is_ipv6`).
+  - Benchmarks `LogisticRegression` (Mobile Safari only vs L2 rich pre-click), `XGBClassifier`, and `MLPClassifier`.
+  - Runs `LinearRegression` (OLS) to prove it emits invalid negative probability predictions (`< 0`).
+  - Runs `leaked_xgb` adding `request_time`, `bytes`, `status` to demonstrate `> 0.84` AUC (`0.8592` in `ten_pass_results.json`) from target leakage.
+  - Fits `LogisticRegression(C=0.5)` on pre-click data and exports `odds_ratio = exp(coef)` (`top_positive_odds_ratios` and `top_negative_odds_ratios`).
 - **Pass 7 (`run_pass_7_resampling_and_power`, lines 237-341):**
-  Runs 10,000-iteration vectorized bootstrap (`rng.binomial`), 10,000-iteration exact hypergeometric permutation test (`rng.hypergeometric`), a 31-day cumulative Fisher p-value trajectory (showing why peeking early is misleading), and a sample-size grid (`next_experiment_power_grid`) for the real page-view test.
-
+  - 10,000-iteration bootstrap CI for pp diff and relative rate.
+  - 10,000-iteration exact `hypergeometric` permutation test.
+  - 31-day cumulative Fisher p-value trace (`daily_trajectory`).
+  - Sample-size power grid (`next_experiment_power_grid`) for baseline conversion `[5%, 8%, 12%]` and relative lifts `[5%, 10%, 15%]`.
 - **Pass 8 (`run_pass_8_ux_and_denominator_bounds`, lines 347-389):**
-  Computes a `5 x 5` sensitivity table across hypothetical Control and Treatment page-view counts (`25k` to `80k`), proving `4,200` clickers per arm can correspond to anything from `-11.6 pp` to `+11.6 pp` true CTR lift.
-
+  - Builds a `5 x 5` matrix of Control vs Treatment page views (`25k, 40k, 50k, 60k, 80k`) showing implied true click-through lift (`-11.6 pp` to `+11.6 pp`) given `4,200` clickers per arm.
 - **Pass 9 (`run_pass_9_adversarial_cfo`, lines 395-502):**
-  Stores the executive recommendation ("do not ship globally yet; fix Buy Now speed and log page views"), three Go/No-Go telemetry gates, evidence ledger, and plain-English answers to all 8 rubric questions (`rubric_8_questions_human_answers`).
+  - Captures executive recommendation (hold global rollout, fix `buy_now` latency, add exposure logging), 3 quantitative Go/No-Go gates, evidence ledger, and `rubric_8_questions_human_answers`.
 
 ---
 
-### 4.4 `pipeline.py`: Running All Passes and Saving JSON
+### 5.4 `src/shopsphere_ab/pipeline.py` (Pass 10 Orchestrator)
 
-Location: `src/shopsphere_ab/pipeline.py`
-
-`run_all_passes()` (lines 30-71) simply calls `load_experiment_datasets()`, runs `run_pass_1_baseline` through `run_pass_9_adversarial_cfo` in order, combines all dictionaries into `master_results`, and writes `outputs/ten_pass_results.json`.
+`run_all_passes()` (lines 30-71) loads datasets via `load_experiment_datasets()`, runs `run_pass_1_baseline` through `run_pass_9_adversarial_cfo`, packs them into `master_results`, and writes `outputs/ten_pass_results.json`.
 
 ---
 
-### 4.5 `train_gpu_suite.py`: GPU Models, Backpropagation, and Live Bandits
+### 5.5 `src/shopsphere_ab/train_gpu_suite.py` (RTX 5070 Models, Backprop, Bandits)
 
-Location: `src/shopsphere_ab/train_gpu_suite.py`
-
-#### Step A: Pre-Click Feature Engineering (`build_rich_features`, lines 61-90)
-Turns raw fields into `CAT_COLS` (8 text columns: `device`, `browser`, `operating_system`, `device_model`, `protocol`, `ip_prefix`, `os_x_browser`, `device_x_browser`) and `NUM_COLS` (11 numeric columns):
-- **Cyclical clock (`hour_sin`, `hour_cos`, `dow_sin`, `dow_cos`):** Raw hour `23` and hour `0` look far apart numerically (`23 - 0 = 23`), even though 11:00 PM and midnight are 1 hour apart. Turning hour into `(sin, cos)` coordinates on a 24-hour clock puts 23:00 right next to 00:00.
-- `day_of_month`, `is_weekend`, `is_late_night` (`hour >= 21` or `hour <= 3`), `is_ipv6`, `browser_major` (regex-parsed Chrome/Version/Firefox/UCBrowser major number), `is_mobile_safari`, `is_windows_chrome`.
-- **Important:** `make_preprocessor()` (`OneHotEncoder` + `StandardScaler`) is created fresh inside every CV fold and fitted **only on `train` rows**, never `val` rows.
-
-#### Step B: PyTorch Neural Network & Backpropagation (`TabularResNet` + `train_pytorch_cv`, lines 118-237)
-
-`TabularResNet` (lines 118-143) passes each input vector `x` through:
-1. `input_layer`: `Linear(input_dim -> 64)` -> `BatchNorm1d(64)` -> `SiLU()` -> `Dropout(0.30)`.
-2. `res_block`: two `Linear(64 -> 64)` layers with `BatchNorm1d`, `SiLU`, and `Dropout`.
-3. **Skip connection (`line 142`):** `hidden = self.act(hidden + self.res_block(hidden))`. Adding the input `hidden` back to the block output creates a direct highway for gradients during backpropagation.
-4. `head`: `Linear(64 -> 1)` outputting one raw score (`logit` for Track 1 classification, or predicted `log1p(rt)` for Track 3 latency).
-
-Inside `train_pytorch_cv` (lines 181-226), for every mini-batch (`batch_size=256` in Track 1, `512` in Track 3) on `DEVICE` (`cuda`):
-1. `optimizer.zero_grad()` (line 191): wipes old gradients from the previous batch.
-2. `logits = model(x_train[idx])` (line 192): runs the forward pass on the RTX 5070.
-3. `loss = loss_fn(logits, y_train[idx])` (line 193): `BCEWithLogitsLoss` for binary clicks, `SmoothL1Loss` for latency (resistant to 4-second spikes).
-4. `loss.backward()` (line 194): computes the derivative (gradient) of `loss` with respect to every weight via reverse-mode autodiff.
-5. Lines 196-203: computes the total gradient L2 norm (`sqrt(sum(grad^2))`), clips gradients at `1.0` (`clip_grad_norm_`) so noisy batches do not cause sudden jumps, and logs the norm per epoch.
-6. `optimizer.step()` (line 204): updates weights using `AdamW(lr=lr, weight_decay=1e-2)`, while `CosineAnnealingLR` (line 209) smoothly cools `lr` down across epochs.
-7. Lines 211-220: evaluates the validation fold inside `torch.no_grad()` and saves predictions from whichever epoch achieved the lowest `val_loss`.
-
-#### Step C: Track 1 Results (`run_track_1_classifier_hill_climb`, lines 240-401)
-Measured 5-fold out-of-fold scores on the RTX 5070 (`outputs/gpu_training_results.json`):
-- `iter_0_basic_logreg` (`device + browser` only): `0.5128` ROC-AUC, `0.19693` LogLoss
-- `iter_1_rich_logreg_tuned` (engineered pre-click features, `best C=0.05`): **`0.5551` ROC-AUC**, `0.19713` LogLoss
-- `iter_2_xgb_cuda_tuned` (`XGBoost cuda, depth=2, reg_lambda=10.0`): `0.5197` ROC-AUC, `0.19960` LogLoss
-- `iter_3_catboost_native_cat` (`CatBoost depth=4`): `0.5334` ROC-AUC, `0.19742` LogLoss
-- `iter_4_lightgbm_regularized` (`LightGBM min_child_samples=40`): `0.5544` ROC-AUC, `0.19791` LogLoss
-- `iter_5_pytorch_cuda_resnet` (`TabularResNet`, 40 epochs on CUDA): `0.5490` ROC-AUC, `0.20251` LogLoss
-- `iter_6_ensemble_blend` (`0.594 * LogReg + 0.406 * CatBoost`): `0.5525` ROC-AUC, **best `0.19674` LogLoss**
-
-Why did simple Logistic Regression beat heavier models? With only `210` positives across `4,200` visitors, the predictive signal is mostly additive (`iOS Safari` up, `Windows Chrome` down). Heavier nonlinear models mostly fit noise.
-
-#### Step D: Track 2 Online Contextual Bandits (`run_track_2_contextual_bandit`, lines 404-573)
-Sorts the `4,200` treatment visitors chronologically and feeds them one by one. Showing Buy Now (`action = 1`) earns `buy_now - 0.65 * max(0, request_time - 0.10)`. Compares:
-- `Static Control (0%)`: `0.0` net utility
-- `Static Treatment (100%)`: `74.98` net utility (`100%` show rate)
-- `LinUCB`: `63.32` net utility (`53.55%` show rate)
-- `Thompson Sampling (OS x Browser)`: `40.90` net utility (`50.93%` show rate)
-- `PyTorch Neural Bandit (cuda)`: `29.92` net utility (`37.86%` show rate, `412` replay backprop updates)
-
-At `lambda = 0.65`, showing Buy Now almost everywhere is still positive on average, which is why Static 100% won Track 2. Track 3 / Frontier Sweep (`grokking_and_bandit_sweep.py`) shows what happens when latency penalty rises (`lambda >= 1.0`).
-
-#### Step E: Track 3 Server Latency Predictor (`run_track_3_latency_predictor`, lines 576-693)
-Predicts `log1p(request_time)` across all `10,000` requests (because `cta`, `variant`, and `status_code` directly govern server speed):
-- `CatBoost Regressor`: **`45.78 ms` MAE**, `143.14 ms` RMSE, **`0.5856` `R^2(log)`**
-- `PyTorch TabularResNet (cuda)`: `45.81 ms` MAE, `144.90 ms` RMSE, `0.5737` `R^2(log)`
-- `XGBoost Regressor (cuda)`: `46.46 ms` MAE, `145.44 ms` RMSE, `0.5777` `R^2(log)`
-- `Ridge Regression`: `47.23 ms` MAE, `147.74 ms` RMSE, `0.5719` `R^2(log)`
-- Slow-spike (`> 500 ms`, `159` positives) classification: `LogisticRegression` **`0.9199` ROC-AUC** (`0.7071` PR-AUC), `XGBoost (cuda)` `0.9168` ROC-AUC (`0.7054` PR-AUC).
+1. **`extract_browser_major` & `extract_ip_prefix` (lines 44-58):** Extracts major browser version (`151.0`, `152.0`, etc.) and IP subnet prefix (first 2 octets for IPv4 or first 2 hex groups for IPv6).
+2. **`build_rich_features` (lines 61-90):** Creates `CAT_COLS` (`8` categorical columns) and `NUM_COLS` (`11` numeric columns, including cyclical `hour_sin`/`hour_cos`/`dow_sin`/`dow_cos` so `23:00` sits next to `00:00`). Zero post-click columns are included.
+3. **`TabularResNet` (lines 118-143):** Neural net with `Linear(D -> 64) -> BatchNorm1d -> SiLU -> Dropout(0.30)`, one 2-layer residual block (`hidden + res_block(hidden)`), and `Linear(64 -> 1)`.
+4. **`train_pytorch_cv` (lines 146-237):** Runs PyTorch on `DEVICE` (`cuda` on RTX 5070) across 5 CV folds. Inside every mini-batch: `zero_grad()` -> forward pass -> `BCEWithLogitsLoss` (Track 1) or `SmoothL1Loss` (Track 3) -> `loss.backward()` -> measures total parameter gradient L2 norm -> clips gradients at `1.0` -> `AdamW` step -> `CosineAnnealingLR` decay -> saves predictions from best `val_loss` epoch. Returns `(oof_preds, backprop_history)`.
+5. **`run_track_1_classifier_hill_climb` (lines 240-401):**
+   - `iter_0_basic_logreg`: `0.5128` ROC-AUC (`0.19693` LogLoss)
+   - `iter_1_rich_logreg_tuned` (`best C=0.05`): **`0.5551` ROC-AUC** (`0.19713` LogLoss)
+   - `iter_2_xgb_cuda_tuned` (`depth=2, reg_lambda=10.0`): `0.5197` ROC-AUC (`0.19960` LogLoss)
+   - `iter_3_catboost_native_cat` (`depth=4`): `0.5334` ROC-AUC (`0.19742` LogLoss)
+   - `iter_4_lightgbm_regularized` (`min_child_samples=40`): `0.5544` ROC-AUC (`0.19791` LogLoss)
+   - `iter_5_pytorch_cuda_resnet` (40 epochs on CUDA): `0.5490` ROC-AUC (`0.20251` LogLoss)
+   - `iter_6_ensemble_blend` (`0.594 * LogReg + 0.406 * CatBoost`): `0.5525` ROC-AUC (**best `0.19674` LogLoss**)
+6. **`run_track_2_contextual_bandit` (lines 404-573):**
+   - Simulates chronological arrival across `4,200` treatment visitors with `reward = buy_now - 0.65 * max(0, request_time - 0.10)`.
+   - Runs **Thompson Sampling** (tracks `[count, sum_reward]` per `os_x_browser`, samples `Normal(mean, 0.35 / sqrt(count))`), **LinUCB** (online ridge regression `A_inv @ b_vec` + confidence bonus `0.25 * sqrt(x^T A^-1 x)`), and **PyTorch Neural Bandit** (`d -> 32 -> 16 -> 1` MLP with epsilon-greedy exploration and `412` replay backprop updates).
+   - Net utilities at `lambda = 0.65`: Static 100% (`74.98`), LinUCB (`63.32`), Thompson Sampling (`40.90`), PyTorch Neural Bandit (`29.92`).
+7. **`run_track_3_latency_predictor` (lines 576-693):**
+   - Predicts `log1p(request_time)` across `10,000` requests using `build_rich_features` + `variant`, `cta`, `status_code`:
+     - `CatBoost Regressor`: **`45.78 ms` MAE**, `0.5856` `R^2(log)`
+     - `PyTorch TabularResNet (cuda)`: `45.81 ms` MAE, `0.5737` `R^2(log)`
+     - `XGBoost Regressor (cuda)`: `46.46 ms` MAE, `0.5777` `R^2(log)`
+     - `Ridge Regression`: `47.23 ms` MAE, `0.5719` `R^2(log)`
+   - Predicts slow spikes (`request_time > 0.5s`, `159` positives): `LogisticRegression` **`0.9199` ROC-AUC**, `XGBoost (cuda)` `0.9168` ROC-AUC.
 
 ---
 
-### 4.6 `grokking_and_bandit_sweep.py`: The 1,200-Epoch Test and Latency-Cost Sweep
+### 5.6 `src/shopsphere_ab/grokking_and_bandit_sweep.py`
 
-Location: `src/shopsphere_ab/grokking_and_bandit_sweep.py`
-
-1. **`run_grokking_stress_test` (lines 32-136):**
-   Trains a `TabularResNet(hidden_dim=128, dropout=0.10)` for `1,200` full-batch epochs on an 80/20 split (`3,360` train / `840` val) on the RTX 5070 with standard weight decay (`0.01`) and heavy weight decay (`0.15`):
-   - `wd_0.01_standard`: `final_train_auc = 0.9994`, `final_val_auc = 0.5148` (best `0.5656`, `final_val_loss = 0.86132`)
-   - `wd_0.15_heavy_grokking`: `final_train_auc = 0.9993`, `final_val_auc = 0.4805` (best `0.5659`, `final_val_loss = 0.68475`)
+1. **`run_grokking_stress_test` (lines 32-136):** Full-batch `TabularResNet(hidden_dim=128, dropout=0.10)` for `1,200` epochs on an 80/20 split (`3,360` train / `840` val) on the RTX 5070:
+   - `wd_0.01_standard`: `final_train_auc = 0.9994`, `final_val_auc = 0.5148` (best `0.5656`)
+   - `wd_0.15_heavy_grokking`: `final_train_auc = 0.9993`, `final_val_auc = 0.4805` (best `0.5659`)
    - Validation segment oracle ceiling: `0.5429`.
-   **Why this proves grokking is not needed here:** Grokking happens on deterministic rules (like modular arithmetic) where zero training error plus weight decay forces a hidden rule to emerge. Human clicks are noisy even inside the best segment (`85%` of Mobile Safari still clicks Add to Cart), so 1,200 epochs only memorizes random noise.
-
-2. **`run_bandit_cost_frontier` (lines 139-219):**
-   Sweeps `lambda` across `[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]` (from `outputs/grokking_and_bandit_results.json`):
-   - `lambda = 0.0`: `Static 100% = 210.0`, `LinUCB = 210.0`, `TS = 194.0`
-   - `lambda = 0.5`: `LinUCB = 106.67` passes `Static 100% = 106.14` (`crossover_lambda = 0.5`)
-   - `lambda = 1.0`: **`TS = 12.14`** and `LinUCB = 6.12` crush `Static 100% = 2.27` (**5.3x** higher net utility, showing Buy Now to `35.12%` of visitors)
-   - `lambda = 1.5`: `Static 100%` crashes to `-101.59`, while `TS` limits loss to `-6.61` (`23.4%` show rate)
+   Proves grokking fails on noisy human click data.
+2. **`run_bandit_cost_frontier` (lines 139-219):** Sweeps `lambda` across `[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]` (saved in `outputs/grokking_and_bandit_results.json`). Crossover happens at `lambda = 0.5` (`LinUCB = 106.67` vs `Static 100% = 106.14`), and at `lambda = 1.0` Thompson Sampling (`12.14`) beats Static 100% (`2.27`) by `5.3x`.
 
 ---
 
-### 4.7 `charts.py`, `dashboard.html`, Notebooks, and Tests
+### 5.7 `src/shopsphere_ab/charts.py` (All 6 PNG Charts)
 
-- **`src/shopsphere_ab/charts.py`:** Renders 6 dark-theme charts into `outputs/charts/`:
-  - `01_causal_within_ios_and_eb_shrinkage.png`
-  - `02_sre_endpoint_latency_forensics.png`
-  - `03_bayesian_posterior_and_sequential_peeking.png`
-  - `04_ml_benchmark_leakage_and_denominator_bounds.png`
-  - `05_gpu_training_results.png`
-  - `06_grokking_and_bandit_frontier.png`
-- **`outputs/dashboard.html`:** Standalone HTML/CSS/JS file you can open directly in Chrome/Edge. Contains KPI cards, an interactive `lambda` slider for the bandit policy table, an interactive missing-denominator CTR calculator, and all 6 chart PNGs.
-- **`notebooks/shopsphere_simple_submission.ipynb`:** Generated by `scripts/build_simple_notebook.py`. Six short cells (~15-35 lines each) covering log parsing, baseline bar chart + Fisher test, same-phone iOS + latency checks, Logistic vs XGBoost + leakage demo, 15-line Thompson Sampling, and all 8 prof answers. Runs locally or in Google Colab with zero external imports from `src/`.
-- **`notebooks/shopsphere_10_pass_master_analysis.ipynb`:** Generated by `scripts/build_colab_notebook.py`. Full 10-pass standalone Colab version including the PyTorch MLP neural net, OLS negative-probability check, and full missing-denominator grid.
-- **`tests/test_ten_pass_forensics.py`:** 4 pytest tests checking log parsing (`0` unparsed), `4,200` visitors, `0` crossover, `14.93%` vs `4.29%` within-iOS split, `106` vs `53` slow requests, ML leakage invariants, GPU JSON integrity, and zero Unicode em/en dashes in `README.md` / `LINKEDIN_POST.md`.
+- `plot_chart_1_causal_and_shrinkage` -> `outputs/charts/01_causal_within_ios_and_eb_shrinkage.png` (iOS Safari vs Chrome forest plot + Empirical Bayes shrinkage)
+- `plot_chart_2_sre_latency` -> `outputs/charts/02_sre_endpoint_latency_forensics.png` (Buy Now `149ms` vs `77ms` median + daily `>500ms` spikes)
+- `plot_chart_3_bayesian_and_peeking` -> `outputs/charts/03_bayesian_posterior_and_sequential_peeking.png` (Beta-Binomial posteriors + 31-day p-value curve)
+- `plot_chart_4_ml_leakage_and_denominator` -> `outputs/charts/04_ml_benchmark_leakage_and_denominator_bounds.png` (Pre-click vs leaked ML bars + `5x5` missing page-view heatmap)
+- `plot_chart_5_gpu_training` -> `outputs/charts/05_gpu_training_results.png` (4-panel: Hill-Climb, PyTorch Loss + Grad L2 Norm, Bandit Curves, Latency MAE)
+- `plot_chart_6_grokking_and_frontier` -> `outputs/charts/06_grokking_and_bandit_frontier.png` (1,200-epoch Grokking memorization + Bandit `lambda` frontier)
 
 ---
 
-## 5. Cookbook: How to Change Code and Add Your Own Features
+### 5.8 `outputs/dashboard.html` (HTML, CSS, and JavaScript Simulators)
 
-### Recipe 1: Add a new column extracted from the raw logs (Example: `is_http3`)
-1. Open `src/shopsphere_ab/parser.py` inside `read_nginx_log` (around line 119).
-2. Add one line:
+`outputs/dashboard.html` is a single self-contained file (`242` lines) requiring zero servers or build tools:
+
+- **CSS (lines 7-84):** Uses CSS variables (`--bg: #0b0d12`, `--card: #131722`, `--emerald: #10b981`, `--rose: #f43f5e`, `--sky: #38bdf8`, `--amber: #f59e0b`) and responsive CSS Grid (`grid-template-columns: repeat(auto-fit, ...)`).
+- **HTML Structure (lines 86-180):**
+  1. `kpi-grid` (lines 92-113): 4 headline cards (`14.93% vs 4.29%`, `1.94x Slower`, `0.5551 AUC`, `0.999 -> 0.481`).
+  2. `sim-grid` (lines 115-153): Two interactive cards with `<input type="range">` sliders (`lam-slider`, `ctrl-views`, `treat-views`).
+  3. `gallery` (lines 155-180): Embeds all 6 PNG charts via relative paths (`charts/01_...png` to `charts/06_...png`).
+- **JavaScript Logic (lines 182-240):**
+  - **`frontier` lookup table (lines 183-191):** Stores exact precomputed net utility values from `grokking_and_bandit_results.json` for `lambda` in `0.0` to `3.0`.
+  - **`segments` array (lines 192-199):** Holds each segment's Buy Now rate and `extraLat: 0.049` (which comes directly from Buy Now's median `0.149s` minus the `0.100s` latency threshold = `0.049s` excess delay per Buy Now action).
+  - **`updateBandit()` (lines 201-218):** Reads `lam-slider`, displays Static/TS/LinUCB utilities, loops over `segments`, computes `net = s.rate - lam * s.extraLat`, and dynamically draws `<span class="pill pill-on">SHOW BUY NOW</span>` if `net > 0` else red `HIDE BUY NOW`.
+  - **`updateCTR()` (lines 220-233):** Reads `ctrl-views` (`c`) and `treat-views` (`t`), computes `cCtr = (4200 / c) * 100` and `tCtr = (4200 / t) * 100`, displays `diff = tCtr - cCtr` in green if `>= 0` or red if `< 0`.
+  - **Lines 235-239:** Attaches `"input"` listeners to all 3 sliders and calls `updateBandit()` + `updateCTR()` once on page load.
+
+---
+
+### 5.9 Notebooks and Builders (`scripts/` and `notebooks/`)
+
+1. **`scripts/build_simple_notebook.py` -> `notebooks/shopsphere_simple_submission.ipynb` (Recommended for submission & live demo):**
+   - **Cell 1:** Regex `PATTERN` + `parse_os` + `load_log` + auto-detects `../data/*.log` or opens Colab `files.upload()` + deduplicates to 1st click (`4,200` per arm, `0` crossover).
+   - **Cell 2:** Prints summary table (`14.93%` vs `4.67%`), Fisher test (`OR = 3.579, p = 7.89e-6`), and draws zero-based bar chart (`ylim(0, 18)`).
+   - **Cell 3:** Same-phone iPhone check (`14.93%` vs `4.29%`, `p = 0.0033`) + server latency by button (`0.149s` vs `0.077s`, `106` vs `53` slow).
+   - **Cell 4:** 5-fold CV `LogisticRegression` (`0.5718` AUC) vs `XGBClassifier` (`0.5647` AUC) + 2-line target leakage demo (`XGBoost + request_time = 0.8436` AUC).
+   - **Cell 5:** 15-line Thompson Sampling loop at `lambda = 1.0` (`12.14` vs `2.27` Static 100%).
+   - **Cell 6:** All 8 assignment questions answered in plain English.
+2. **`scripts/build_colab_notebook.py` -> `notebooks/shopsphere_10_pass_master_analysis.ipynb`:**
+   Full 10-pass standalone Colab version adding Pass 2 repeat-click audit, Pass 5 Bayesian Monte Carlo (`100,000` Beta draws), Pass 6 `MLPClassifier` + `LinearRegression` negative-probability check, and Pass 7/8 bootstrap + missing-denominator table.
+
+---
+
+### 5.10 Automated Tests (`tests/test_ten_pass_forensics.py`)
+
+Contains 4 `pytest` functions:
+1. `test_log_integrity_and_pass_1_baseline`: Asserts `0` unparsed lines, `5,000` clicks per arm, `4,200` visitors per arm, `0` crossover, `5.0%` overall, `14.93%` vs `4.67%`, Fisher `OR ~ 3.579`, `p < 1e-5`.
+2. `test_forensic_causal_sre_bayesian_and_ml_invariants`: Asserts `736` repeat visitors with `0` CTA switches, `14.93%` vs `4.29%` within-iOS (`p < 0.005`), `1.8x+` latency ratio, `106` vs `53` slow requests, Bayesian `P > 0.999`, pre-click LogReg beats XGBoost and MLP, leaked XGBoost `> 0.84`, and OLS emits negative probabilities.
+3. `test_gpu_training_results_artifacts`: Asserts `outputs/gpu_training_results.json` ran on `cuda` (`RTX 5070`), all 7 hill-climb AUCs `< 0.75` (no leakage), `40` PyTorch backprop epochs with decreasing `train_loss` and positive `grad_l2_norm`, `5` bandit policies, `4` regression models, and `2` slow-spike classifiers.
+4. `test_grokking_frontier_dashboard_and_linkedin_artifacts`: Asserts `grokking_and_bandit_results.json` (`120` logged grokking checkpoints, `7` frontier lambdas), `outputs/dashboard.html`, `LINKEDIN_POST.md`, and `docs/FIRST_PRINCIPLES_GUIDE.md` exist and contain zero Unicode em (`\u2014`) or en (`\u2013`) dashes.
+
+---
+
+## 6. Step-by-Step Setup and Run Guide (Windows, Linux, Google Colab)
+
+### Option A: Windows PowerShell (Your Local Workstation)
+```powershell
+cd E:\shopsphere-ab-forensics
+$env:PYTHONPATH="E:\shopsphere-ab-forensics\src"
+
+# 1. Run Passes 1-9 and write outputs/ten_pass_results.json
+E:\Python312\python.exe -m shopsphere_ab.pipeline
+
+# 2. Generate Charts 1-4 (or call plot_chart_5_gpu_training / plot_chart_6_grokking_and_frontier)
+E:\Python312\python.exe -m shopsphere_ab.charts
+
+# 3. Rebuild both notebooks if needed
+E:\Python312\python.exe scripts\build_simple_notebook.py
+E:\Python312\python.exe scripts\build_colab_notebook.py
+
+# 4. Run all 4 pytest verification checks
+E:\Python312\python.exe -m pytest tests/ -v
+
+# 5. Open the interactive dashboard in your browser
+Start-Process outputs\dashboard.html
+```
+
+### Option B: Linux / macOS Terminal
+Make sure `pandas`, `numpy`, `scipy`, `scikit-learn`, `matplotlib`, `xgboost`, `nbformat`, and `pytest` are installed in your active Python environment, then run:
+```bash
+cd /mnt/e/shopsphere-ab-forensics
+export PYTHONPATH=src
+python3 -m shopsphere_ab.pipeline
+python3 -m shopsphere_ab.charts
+python3 -m pytest tests/ -v
+```
+
+### Option C: Google Colab (Zero Local Setup)
+1. Go to `https://colab.research.google.com` -> **File -> Upload notebook**.
+2. Upload `notebooks/shopsphere_simple_submission.ipynb` (or `notebooks/shopsphere_10_pass_master_analysis.ipynb`).
+3. Click **Runtime -> Run all**.
+4. When Cell 1 prompts `Choose Files`, select both `data/control_add_to_cart_access.log` and `data/treatment_add_to_cart_buy_now_access.log`.
+
+### Option D: Re-Running GPU Training on ChaosForce (`friend-1-windows` RTX 5070)
+```powershell
+ssh redan@chaosforce.tail043032.ts.net "git -C C:\Users\redan\repos\shopsphere-ab-forensics pull --ff-only && set PYTHONPATH=C:\Users\redan\repos\shopsphere-ab-forensics\src&& set OMP_NUM_THREADS=4&& C:\Users\redan\AppData\Local\Programs\Python\Python314\python.exe -u -m shopsphere_ab.train_gpu_suite"
+```
+
+---
+
+## 7. Cookbook: How to Edit Code and Add New Features Yourself
+
+### Recipe 1: Extract a New Column from the Raw Logs (Example: `is_http3`)
+1. Open `src/shopsphere_ab/parser.py`, go to line 119 inside `read_nginx_log`.
+2. Add:
    ```python
    click_frame["is_http3"] = click_frame["protocol"] == "HTTP/3.0"
    ```
-3. Every single downstream pass (`passes_core.py`, `passes_advanced.py`, `train_gpu_suite.py`) immediately receives `is_http3` inside `datasets.combined_clicks` and `datasets.treatment_visitors`.
+3. Every downstream file (`passes_core.py`, `passes_advanced.py`, `train_gpu_suite.py`) automatically gets `is_http3`.
 
-### Recipe 2: Add a brand-new check ("Pass 11") and test it
-1. Write a new function in `src/shopsphere_ab/passes_advanced.py`:
+### Recipe 2: Add a New Analytical Check ("Pass 11")
+1. Open `src/shopsphere_ab/passes_advanced.py` and add at the bottom:
    ```python
    def run_pass_11_http3_check(datasets: ExperimentDatasets) -> dict[str, Any]:
        tv = datasets.treatment_visitors
        summary = tv.groupby("protocol")["is_buy_now"].agg(["count", "sum", "mean"])
        return {"protocol_breakdown": summary.round(4).to_dict(orient="index")}
    ```
-2. Import and call it inside `run_all_passes()` in `src/shopsphere_ab/pipeline.py`, adding `"pass_11_http3": pass_11` to `master_results`.
-3. Add an `assert` in `tests/test_ten_pass_forensics.py` and run `pytest` to verify.
+2. Open `src/shopsphere_ab/pipeline.py`, import `run_pass_11_http3_check`, call `pass_11 = run_pass_11_http3_check(datasets)` inside `run_all_passes()`, and add `"pass_11_http3": pass_11` to `master_results`.
+3. Add an `assert` in `tests/test_ten_pass_forensics.py` and run `pytest tests/ -v`.
 
-### Recipe 3: Add a new feature to the ML models (without accidentally cheating)
-1. Open `src/shopsphere_ab/train_gpu_suite.py` and edit `build_rich_features()` (lines 61-90).
-2. Add your new column name to either `CAT_COLS` (lines 93-102, if it is text) or `NUM_COLS` (lines 103-115, if it is a number).
-3. **Leakage Check Rule:** Ask yourself one question before adding any column to Track 1: *"Was this value already known BEFORE the user clicked the button?"*
-   - `user_agent`, `ip`, `device`, `browser`, `timestamp`, `protocol`, `referrer` -> **YES (safe)**.
-   - `request_time`, `status`, `bytes`, `request_id` -> **NO (server response values; NEVER put these in Track 1!)**.
+### Recipe 3: Add a New Pre-Click Feature to ML (Zero Leakage)
+1. Open `src/shopsphere_ab/train_gpu_suite.py`, edit `build_rich_features()` (lines 61-90), e.g.:
+   ```python
+   feat["is_http3"] = (frame["protocol"] == "HTTP/3.0").astype(float)
+   ```
+2. Add `"is_http3"` to `NUM_COLS` (lines 103-115) if numeric, or `CAT_COLS` (lines 93-102) if text.
+3. **Never** add `request_time`, `status`, `bytes`, or `request_id` to Track 1 (they happen *after* the click).
 
 ### Recipe 4: Change the Bandit Reward Formula
-1. Open `src/shopsphere_ab/train_gpu_suite.py` lines 410-413:
+1. Open `src/shopsphere_ab/train_gpu_suite.py`, lines 410-413:
    ```python
    latency_penalty_weight = 0.65
    excess_latency = np.maximum(0.0, tv["request_time"].to_numpy() - 0.10)
    buy_now_flag = tv["is_buy_now"].astype(float).to_numpy()
    realized_reward_show = buy_now_flag - latency_penalty_weight * excess_latency
    ```
-2. For example, if you also want to penalize HTTP server errors (`status >= 500`), subtract `0.5 * (tv["status"] >= 500).astype(float).to_numpy()`.
-3. Re-run `python -m shopsphere_ab.train_gpu_suite` and then regenerate Chart 5 (`python -m shopsphere_ab.charts` or `plot_chart_5_gpu_training`).
+2. For example, to penalize HTTP `5xx` server errors too, subtract `0.5 * (tv["status"] >= 500).astype(float).to_numpy()`.
 
-### Recipe 5: Rebuild the Notebooks After Editing Builder Scripts
-If you change `scripts/build_simple_notebook.py` or `scripts/build_colab_notebook.py`, regenerate the `.ipynb` file by running:
+### Recipe 5: Add a New Segment to the Interactive Dashboard (`outputs/dashboard.html`)
+1. Open `outputs/dashboard.html` around lines 192-199 inside `const segments = [...]`.
+2. Add a new object, e.g. `{ name: "Android | opera (n=164)", rate: 0.0427, extraLat: 0.049 },`.
+3. Save and refresh the browser tab; `updateBandit()` immediately updates the live table.
 
+### Recipe 6: Add a New Chart to `charts.py`
+1. Copy the structure of `plot_chart_6_grokking_and_frontier` in `src/shopsphere_ab/charts.py` (use `_style_axis(ax)` and `BG_COLOR`).
+2. Save to `output_dir / "07_my_new_chart.png"`.
+
+### Recipe 7: Rebuild and Smoke-Test Notebooks After Editing Builders
 ```bash
 python scripts/build_simple_notebook.py
-```
-
-And test every cell non-interactively before submitting:
-
-```bash
 cd notebooks
 python -c "import matplotlib; matplotlib.use('Agg'); import nbformat; nb=nbformat.read('shopsphere_simple_submission.ipynb', as_version=4); ns={}; [exec(c.source, ns) for c in nb.cells if c.cell_type=='code']"
 ```
 
-### Recipe 6: Run the Full Local Verification Suite
+---
 
-On Windows PowerShell:
-```powershell
-$env:PYTHONPATH="E:\shopsphere-ab-forensics\src"
-E:\Python312\python.exe -m shopsphere_ab.pipeline
-E:\Python312\python.exe -m shopsphere_ab.charts
-E:\Python312\python.exe -m pytest tests/ -v
-```
+## 8. Professor Q&A Bank (All 8 Rubric Questions + 10 Tough Follow-Ups)
 
-On Linux / macOS bash:
-```bash
-PYTHONPATH=src python3 -m shopsphere_ab.pipeline
-PYTHONPATH=src python3 -m shopsphere_ab.charts
-PYTHONPATH=src python3 -m pytest tests/ -v
-```
+### The 8 Official Rubric Questions (Page 11 of Assignment Guide)
+1. **What does one row represent?** One HTTP `POST` click request sent when someone clicked Add to Cart or Buy Now, not a unique person and not a page view.
+2. **Why 5,000 clicks but 4,200 visitors?** `736` treatment visitors clicked 2 to 4 times, creating `800` repeat clicks (`5,000` total lines from `4,200` unique visitors).
+3. **Why keep only the first CTA click?** Randomization happened per visitor, not per click. Keeping only the first chronological click gives 1 row per person so repeat clickers do not break independence in Fisher's exact test.
+4. **What percentage of treatment visitors selected Buy Now?** `210 / 4,200` = **`5.00%`**.
+5. **Mobile Safari vs other visitors:** **`14.93%`** (`20 / 134`) vs **`4.67%`** (`190 / 4,066`), a **`+10.25` pp** gap (`10.26` from rounded values) and **`3.19x`** relative rate. Still, `85.07%` of Mobile Safari users chose Add to Cart.
+6. **What does `p < 0.05` suggest?** Fisher `p = 7.89e-6` means seeing a gap this extreme by sampling luck alone under a zero-difference null happens fewer than 8 times in a million. It does not measure business profit or prove causation.
+7. **Why does this not prove Safari caused it?** Visitors were randomly split between Control and Treatment pages, **not** randomly assigned to browsers. Even holding Apple hardware constant, self-selected Safari users can differ in Apple Pay setup or saved cards.
+8. **Extra data needed to measure product-page conversion?** Total **page-view (exposure) logs** including visitors who never clicked, plus **completed purchase / revenue records** joined by `visitor_id`.
+
+### 10 Tough Follow-Up Questions (With Exact Answers)
+1. **"Why did you say Safari isn't just rich iPhone owners?"** -> Because the logs contain both Safari and Chrome on iPhones (`passes_core.py:185-199`). On iPhones alone, Safari is `14.93%` (`20/134`) vs Chrome `4.29%` (`6/140`), a `3.48x` gap (`p = 0.00335`).
+2. **"How did you catch the server slowdown if overall medians looked fine?"** -> Variant-level medians (`75ms` vs `80ms`) hide Buy Now because Buy Now is only 5% of clicks. Grouping by `["variant", "cta"]` (`passes_core.py:272-284`) exposes `/api/v1/checkout/buy-now` at `149ms` median (`1.94x` slower) and `106` vs `53` slow requests (`> 500ms`).
+3. **"Did repeat clickers ever change their mind?"** -> No. `0` out of `736` repeat treatment visitors switched buttons (`passes_core.py:136`). Keeping `keep="last"` gives the exact same `14.93%` vs `4.67%` result.
+4. **"Why use Wilson CIs instead of normal `p +/- 1.96*SE`?"** -> Small segments like `desktop | safari` (`0/5`) break normal intervals (`0 +/- 0`), whereas Wilson CIs (`passes_core.py:15-32`) stay realistic and bounded inside `[0, 1]`.
+5. **"Why did simple Logistic Regression beat XGBoost and your PyTorch ResNet?"** -> Only `210` positives across `4,200` rows. The true signal is simple and additive (`iOS Safari` up, `Windows Chrome` down), so complex models fit noise (`0.5551` LogReg vs `0.5197` XGBoost vs `0.5490` ResNet).
+6. **"Why didn't you use OLS Linear Regression?"** -> Binary target at `5%` base rate causes OLS to predict impossible negative probabilities (`passes_advanced.py:134-141`).
+7. **"How could someone fake 0.85 AUC on this dataset?"** -> By leaking `request_time` into `X`. Since Buy Now is `1.94x` slower, trees peek at the server response time (`0.8592` AUC in Pass 6, `0.8436` in the simple notebook).
+8. **"What is grokking and why did you test 1,200 epochs?"** -> Grokking is delayed generalization after memorizing training data under heavy weight decay (`0.15`). On our RTX 5070 (`grokking_and_bandit_sweep.py`), train AUC hit `0.9993` while validation AUC stayed at `0.4805`, proving noisy human clicks have no hidden deterministic formula to grok.
+9. **"When do bandits actually beat showing Buy Now to everyone?"** -> Once slow checkouts carry latency cost `lambda >= 0.5` (`grokking_and_bandit_sweep.py:196`). At `lambda = 1.0`, Thompson Sampling (`12.14`) beats Static 100% (`2.27`) by `5.3x` by hiding Buy Now on low-uptake segments (`Windows | chrome`, `1.64%`).
+10. **"Should ShopSphere ship Buy Now globally?"** -> No. Fix `/api/v1/checkout/buy-now` latency first, log page-view impressions, then run an exposure-tracked A/B test.
 
 ---
 
-## 6. Common Mistakes and How to Avoid Them
+## 9. Live Hackathon Demo Playbook and Common Mistakes
 
-1. **Forgetting `sort_values("timestamp")` before `drop_duplicates(..., keep="first")`:**
-   Without sorting chronologically first, `keep="first"` keeps whichever row appeared earlier in the file rather than the visitor's actual first click.
-2. **Putting `OneHotEncoder` or `StandardScaler` outside cross-validation:**
-   If you call `scaler.fit_transform(X)` on the whole dataset before `StratifiedKFold`, validation fold statistics leak into training. Always put preprocessing inside a `Pipeline` or fit inside the fold loop.
-3. **Including `request_time` when predicting `buy_now`:**
-   Gives a fake `~0.85` ROC-AUC because `/api/v1/checkout/buy-now` is 1.94x slower than Add to Cart.
-4. **Using raw accuracy on a 5% class imbalance:**
-   Predicting `0` ("Add to Cart") for every single visitor already gets `95%` accuracy while catching zero Buy Now users. Always use `ROC-AUC`, `PR-AUC`, and `LogLoss`.
-5. **Trusting `0%` or `33%` rates on 3-person segments:**
-   In small browser cells (`desktop | safari`, `n=5`), `0/5` does not mean `0%` true rate. Check Wilson intervals (`passes_core.py`) or Empirical Bayes shrinkage (`passes_core.py` Pass 5).
-6. **Forgetting `PYTHONPATH=src` when running modules:**
-   Python needs `src` on `PYTHONPATH` to resolve `from shopsphere_ab.parser import ...`.
+### 30-Second Pre-Flight Setup
+Have 3 windows open:
+1. `outputs/dashboard.html` in Chrome/Edge.
+2. `notebooks/shopsphere_simple_submission.ipynb` in VS Code / Jupyter / Colab.
+3. Terminal at repo root with `PYTHONPATH` set (`$env:PYTHONPATH="E:\shopsphere-ab-forensics\src"` on PowerShell, or `export PYTHONPATH=src` on Linux/macOS).
 
----
+### 5-Minute Live Demo Script
+- **0:00-0:45 (Raw Data):** Run `Get-Content data\control_add_to_cart_access.log -TotalCount 2` and `Get-Content data\treatment_add_to_cart_buy_now_access.log -TotalCount 2` (`head -n 2` on Linux). Point out missing `cta=` in Control, `rt=`, `visitor_id=`, and `user_agent`.
+- **0:45-1:45 (Pipeline + Pytest):** Run `python -m shopsphere_ab.pipeline` and `pytest tests/ -v`. Point out `0` unparsed lines, `0` crossover, `14.93%` vs `4.29%` iOS split, `1.94x` latency ratio, and `4 passed`.
+- **1:45-3:00 (6-Cell Notebook):** Click **Run All** on `shopsphere_simple_submission.ipynb` and show the zero-based bar chart (Cell 2), iPhone + latency table (Cell 3), honest vs leaked AUC (Cell 4), and 15-line Thompson Sampling (Cell 5).
+- **3:00-4:15 (Live Sliders):** Switch to `outputs/dashboard.html`. Drag `lambda` from `0.0` -> `1.0` -> `1.5` to flip `Windows | chrome` to red `HIDE BUY NOW`. Drag Control/Treatment Page Views sliders to `40k` vs `50k` to show `-2.10 pp` implied lift.
+- **4:15-5:00 (Decision):** State the 3-step rollout plan (fix Buy Now latency -> log page views -> re-test).
 
-## 7. Live Hackathon Demo Playbook (Show, Run, and Edit on the Spot)
-
-Use this exact checklist if your professor treats the review like a live hackathon and asks to see the raw files, run the code in front of him, and tweak things live.
-
-### 7.1 30-Second Pre-Flight Setup (Before He Walks Over)
-Have these three windows open:
-1. **Browser tab:** Open `outputs/dashboard.html` directly (double-click the file or drag it into Chrome/Edge).
-2. **Notebook:** Open `notebooks/shopsphere_simple_submission.ipynb` in VS Code, Jupyter, or Google Colab (with both `.log` files ready if using Colab).
-3. **Terminal:** Open a terminal at the repo root (`E:\shopsphere-ab-forensics` on Windows, or `/mnt/e/shopsphere-ab-forensics` on Linux) with `PYTHONPATH` already set:
-   - Windows PowerShell:
-     ```powershell
-     cd E:\shopsphere-ab-forensics
-     $env:PYTHONPATH="E:\shopsphere-ab-forensics\src"
-     ```
-   - Linux / macOS bash:
-     ```bash
-     cd /mnt/e/shopsphere-ab-forensics
-     export PYTHONPATH=src
-     ```
-
-### 7.2 Minute-by-Minute 5-Minute Live Demo Script
-
-#### Minute 0:00 to 0:45 - Show the Raw Logs First
-Run a command to print the first 2 lines of each raw file so he sees you are parsing real Nginx text, not a pre-cleaned CSV:
-- Windows PowerShell:
-  ```powershell
-  Get-Content data\control_add_to_cart_access.log -TotalCount 2
-  Get-Content data\treatment_add_to_cart_buy_now_access.log -TotalCount 2
-  ```
-- Linux / macOS bash:
-  ```bash
-  head -n 2 data/control_add_to_cart_access.log
-  head -n 2 data/treatment_add_to_cart_buy_now_access.log
-  ```
-Point out three things directly in the raw text:
-- Control lines end with `browser=chrome` (no `cta=`), while treatment lines end with `cta=add_to_cart` or `cta=buy_now`.
-- Every line has `rt=...` (server time) and `visitor_id=v_...`.
-- Nobody who left without clicking is in these files.
-
-#### Minute 0:45 to 1:45 - Run the Pipeline and Automated Tests Live
-Run both commands back-to-back (~8 seconds total):
-- Windows PowerShell:
-  ```powershell
-  E:\Python312\python.exe -m shopsphere_ab.pipeline
-  E:\Python312\python.exe -m pytest tests/ -v
-  ```
-- Linux / macOS bash:
-  ```bash
-  python3 -m shopsphere_ab.pipeline
-  python3 -m pytest tests/ -v
-  ```
-Show him the printed numbers:
-- `14.93%` Mobile Safari vs `4.67%` Other
-- `14.93%` vs `4.29%` within iPhone alone
-- `1.94x` Buy Now median latency slowdown
-- `0.99999` Bayesian `P(Safari > Other)`
-- `0.5625` honest LogReg vs `0.8592` leaked XGBoost
-- `4 passed` in `pytest` (proving zero unparsed lines, zero crossover, and reproducible numbers).
-
-#### Minute 1:45 to 3:00 - Run the 6-Cell Notebook Live
-Click **Run All** on `notebooks/shopsphere_simple_submission.ipynb` (takes ~3 seconds locally) and walk down the 6 outputs:
-- **Cell 1:** `5000 ctrl, 5000 treat | Crossover: 0`
-- **Cell 2:** `14.93%` vs `4.67%`, Fisher `p = 7.89e-06`, and the zero-based bar chart
-- **Cell 3:** iPhone-only Safari `14.93%` vs Chrome `4.29%` (`p = 0.0033`) and Buy Now `0.149s` vs Add to Cart `0.077s`
-- **Cell 4:** Logistic Regression `0.5718` vs XGBoost `0.5647` vs Leaked XGBoost `0.8436`
-- **Cell 5:** 15-line Thompson Sampling (`12.14` vs `2.27` Static 100%)
-- **Cell 6:** All 8 assignment questions answered cleanly.
-
-#### Minute 3:00 to 4:15 - Switch to `outputs/dashboard.html` and Move the Sliders Live
-1. Drag the **Latency Penalty (`lambda`)** slider from `0.0` -> `1.0` -> `1.5`. Show him how `Windows | chrome (n=244, 1.64%)` flips from green `SHOW BUY NOW` to red `HIDE BUY NOW`, while `iOS | safari (14.93%)` stays green.
-2. Drag the **Control Page Views** and **Treatment Page Views** sliders to `40,000` and `50,000` to show visually how `4,200` clicks in both groups can still mean `-2.10 pp` lower click-through rate.
-
-#### Minute 4:15 to 5:00 - Close on the Engineering Decision
-"Do not roll Buy Now out globally yet. First optimize `/api/v1/checkout/buy-now` so its median latency drops from 149ms back near 77ms, add page-view exposure logging so we have the denominator, and then run a 2-week randomized test with Mobile Safari tracked as a key segment."
-
----
-
-### 7.3 5 On-the-Spot Code Tweaks If the Prof Challenges You Live
-
-Keep these 1-to-4-line snippets ready to run right in front of him if he says "what happens if we change X?":
-
-1. **Challenge: "What if you kept the LAST click instead of the FIRST click?"**
-   In Cell 1 of `shopsphere_simple_submission.ipynb`, change `keep='first'` to `keep='last'` and re-run Cell 1 + Cell 2. Because `0` out of `736` repeat treatment visitors ever switched buttons, the rates stay **`14.93%` vs `4.67%`**, proving deduplication choice does not distort the result.
-
-2. **Challenge: "Show me the full OS x Browser table right now, not just iPhones!"**
-   Run in a new notebook cell (or `python -c` after loading `tv`):
-   ```python
-   print(tv.groupby(["os", "device", "browser"])["buy_now"].agg(["count", "sum", lambda s: round(s.mean()*100, 2)]))
-   ```
-   Point out `Windows desktop chrome` (`4 / 244 = 1.64%`) vs `macOS desktop chrome` (`16 / 250 = 6.40%`) and `iOS mobile safari` (`20 / 134 = 14.93%`).
-
-3. **Challenge: "Check HTTP error rates (`4xx` / `5xx`) by button right now!"**
-   Run:
-   ```python
-   print(pd.crosstab([clicks["variant"], clicks["cta"]], clicks["status"]))
-   ```
-   Shows `243 / 250` (`97.2%`) HTTP `201` on `buy_now` vs `4,563 / 4,750` (`96.1%`) on treatment `add_to_cart`, proving the issue with `buy_now` is **speed**, not crash rate.
-
-4. **Challenge: "Run the paper-slips-in-a-hat simulation live without `fisher_exact`!"**
-   Run:
+### 5 On-the-Spot Challenge Tweaks
+1. **Keep LAST click instead of FIRST click:** Change `keep='first'` to `keep='last'` in Cell 1 -> rates stay `14.93%` vs `4.67%` because `0/736` repeat visitors switched CTA.
+2. **Full OS x Browser breakdown:** Run `print(tv.groupby(["os", "device", "browser"])["buy_now"].agg(["count", "sum", lambda s: round(s.mean()*100, 2)]))` -> highlights `Windows desktop chrome` (`1.64%`).
+3. **HTTP Error Rate (`4xx`/`5xx`) by button:** Run `print(pd.crosstab([clicks["variant"], clicks["cta"]], clicks["status"]))` -> shows `243/250` (`97.2%`) `201` on `buy_now` vs `4,563/4,750` (`96.06%`) on treatment `add_to_cart` (speed is the issue, not crashes).
+4. **Live 10,000-Hat Simulation:**
    ```python
    rng = np.random.default_rng(42)
    hat = np.array([1] * 210 + [0] * 3990)
    hits = sum(rng.choice(hat, size=134, replace=False).sum() >= 20 for _ in range(10_000))
-   print(f"Lucky 20+ out of 10,000 draws: {hits} (simulated p <= {max(hits, 1)/10000:.4f})")
+   print(f"Lucky 20+ out of 10,000 draws: {hits}")
    ```
-
-5. **Challenge: "Show me which features Logistic Regression actually weights highest!"**
-   Run in terminal (uses saved pipeline):
+5. **Print Top Logistic Regression Odds Multipliers:**
    ```powershell
    E:\Python312\python.exe -c "import json; r=json.load(open('outputs/ten_pass_results.json')); print('TOP +:', r['pass_6_ml_leakage']['top_positive_odds_ratios'][:3]); print('TOP -:', r['pass_6_ml_leakage']['top_negative_odds_ratios'][-3:])"
    ```
-   Shows the exact learned odds multipliers from `pass_6_ml_leakage` in under 1 second.
+
+### 6 Common Mistakes to Avoid
+1. Forgetting `sort_values("timestamp")` before `drop_duplicates(..., keep="first")`.
+2. Fitting `OneHotEncoder` or `StandardScaler` outside CV folds (leaks validation statistics).
+3. Putting `request_time`, `status`, or `bytes` into Track 1 (`0.85+` fake AUC).
+4. Using accuracy on a 5% positive class (`95%` accuracy from predicting all zeros).
+5. Trusting raw `0%` or `33%` rates on 3-to-5-person cells instead of Wilson CIs / Empirical Bayes.
+6. Forgetting `PYTHONPATH=src` when running `python -m shopsphere_ab.*`.
