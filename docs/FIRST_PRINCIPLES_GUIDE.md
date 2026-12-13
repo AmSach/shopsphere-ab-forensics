@@ -19,6 +19,7 @@ This guide explains **everything** in this repository from zero. You do not need
    - [4.7 `charts.py`, `dashboard.html`, Notebooks, and Tests](#47-chartspy-dashboardhtml-notebooks-and-tests)
 5. [Cookbook: How to Change Code and Add Your Own Features](#5-cookbook-how-to-change-code-and-add-your-own-features)
 6. [Common Mistakes and How to Avoid Them](#6-common-mistakes-and-how-to-avoid-them)
+7. [Live Hackathon Demo Playbook (Show, Run, and Edit on the Spot)](#7-live-hackathon-demo-playbook-show-run-and-edit-on-the-spot)
 
 ---
 
@@ -437,3 +438,119 @@ PYTHONPATH=src python3 -m pytest tests/ -v
    In small browser cells (`desktop | safari`, `n=5`), `0/5` does not mean `0%` true rate. Check Wilson intervals (`passes_core.py`) or Empirical Bayes shrinkage (`passes_core.py` Pass 5).
 6. **Forgetting `PYTHONPATH=src` when running modules:**
    Python needs `src` on `PYTHONPATH` to resolve `from shopsphere_ab.parser import ...`.
+
+---
+
+## 7. Live Hackathon Demo Playbook (Show, Run, and Edit on the Spot)
+
+Use this exact checklist if your professor treats the review like a live hackathon and asks to see the raw files, run the code in front of him, and tweak things live.
+
+### 7.1 30-Second Pre-Flight Setup (Before He Walks Over)
+Have these three windows open:
+1. **Browser tab:** Open `outputs/dashboard.html` directly (double-click the file or drag it into Chrome/Edge).
+2. **Notebook:** Open `notebooks/shopsphere_simple_submission.ipynb` in VS Code, Jupyter, or Google Colab (with both `.log` files ready if using Colab).
+3. **Terminal:** Open a terminal at the repo root (`E:\shopsphere-ab-forensics` on Windows, or `/mnt/e/shopsphere-ab-forensics` on Linux) with `PYTHONPATH` already set:
+   - Windows PowerShell:
+     ```powershell
+     cd E:\shopsphere-ab-forensics
+     $env:PYTHONPATH="E:\shopsphere-ab-forensics\src"
+     ```
+   - Linux / macOS bash:
+     ```bash
+     cd /mnt/e/shopsphere-ab-forensics
+     export PYTHONPATH=src
+     ```
+
+### 7.2 Minute-by-Minute 5-Minute Live Demo Script
+
+#### Minute 0:00 to 0:45 - Show the Raw Logs First
+Run a command to print the first 2 lines of each raw file so he sees you are parsing real Nginx text, not a pre-cleaned CSV:
+- Windows PowerShell:
+  ```powershell
+  Get-Content data\control_add_to_cart_access.log -TotalCount 2
+  Get-Content data\treatment_add_to_cart_buy_now_access.log -TotalCount 2
+  ```
+- Linux / macOS bash:
+  ```bash
+  head -n 2 data/control_add_to_cart_access.log
+  head -n 2 data/treatment_add_to_cart_buy_now_access.log
+  ```
+Point out three things directly in the raw text:
+- Control lines end with `browser=chrome` (no `cta=`), while treatment lines end with `cta=add_to_cart` or `cta=buy_now`.
+- Every line has `rt=...` (server time) and `visitor_id=v_...`.
+- Nobody who left without clicking is in these files.
+
+#### Minute 0:45 to 1:45 - Run the Pipeline and Automated Tests Live
+Run both commands back-to-back (~8 seconds total):
+- Windows PowerShell:
+  ```powershell
+  E:\Python312\python.exe -m shopsphere_ab.pipeline
+  E:\Python312\python.exe -m pytest tests/ -v
+  ```
+- Linux / macOS bash:
+  ```bash
+  python3 -m shopsphere_ab.pipeline
+  python3 -m pytest tests/ -v
+  ```
+Show him the printed numbers:
+- `14.93%` Mobile Safari vs `4.67%` Other
+- `14.93%` vs `4.29%` within iPhone alone
+- `1.94x` Buy Now median latency slowdown
+- `0.99999` Bayesian `P(Safari > Other)`
+- `0.5625` honest LogReg vs `0.8592` leaked XGBoost
+- `4 passed` in `pytest` (proving zero unparsed lines, zero crossover, and reproducible numbers).
+
+#### Minute 1:45 to 3:00 - Run the 6-Cell Notebook Live
+Click **Run All** on `notebooks/shopsphere_simple_submission.ipynb` (takes ~3 seconds locally) and walk down the 6 outputs:
+- **Cell 1:** `5000 ctrl, 5000 treat | Crossover: 0`
+- **Cell 2:** `14.93%` vs `4.67%`, Fisher `p = 7.89e-06`, and the zero-based bar chart
+- **Cell 3:** iPhone-only Safari `14.93%` vs Chrome `4.29%` (`p = 0.0033`) and Buy Now `0.149s` vs Add to Cart `0.077s`
+- **Cell 4:** Logistic Regression `0.5718` vs XGBoost `0.5647` vs Leaked XGBoost `0.8436`
+- **Cell 5:** 15-line Thompson Sampling (`12.14` vs `2.27` Static 100%)
+- **Cell 6:** All 8 assignment questions answered cleanly.
+
+#### Minute 3:00 to 4:15 - Switch to `outputs/dashboard.html` and Move the Sliders Live
+1. Drag the **Latency Penalty (`lambda`)** slider from `0.0` -> `1.0` -> `1.5`. Show him how `Windows | chrome (n=244, 1.64%)` flips from green `SHOW BUY NOW` to red `HIDE BUY NOW`, while `iOS | safari (14.93%)` stays green.
+2. Drag the **Control Page Views** and **Treatment Page Views** sliders to `40,000` and `50,000` to show visually how `4,200` clicks in both groups can still mean `-2.10 pp` lower click-through rate.
+
+#### Minute 4:15 to 5:00 - Close on the Engineering Decision
+"Do not roll Buy Now out globally yet. First optimize `/api/v1/checkout/buy-now` so its median latency drops from 149ms back near 77ms, add page-view exposure logging so we have the denominator, and then run a 2-week randomized test with Mobile Safari tracked as a key segment."
+
+---
+
+### 7.3 5 On-the-Spot Code Tweaks If the Prof Challenges You Live
+
+Keep these 1-to-4-line snippets ready to run right in front of him if he says "what happens if we change X?":
+
+1. **Challenge: "What if you kept the LAST click instead of the FIRST click?"**
+   In Cell 1 of `shopsphere_simple_submission.ipynb`, change `keep='first'` to `keep='last'` and re-run Cell 1 + Cell 2. Because `0` out of `736` repeat treatment visitors ever switched buttons, the rates stay **`14.93%` vs `4.67%`**, proving deduplication choice does not distort the result.
+
+2. **Challenge: "Show me the full OS x Browser table right now, not just iPhones!"**
+   Run in a new notebook cell (or `python -c` after loading `tv`):
+   ```python
+   print(tv.groupby(["os", "device", "browser"])["buy_now"].agg(["count", "sum", lambda s: round(s.mean()*100, 2)]))
+   ```
+   Point out `Windows desktop chrome` (`4 / 244 = 1.64%`) vs `macOS desktop chrome` (`16 / 250 = 6.40%`) and `iOS mobile safari` (`20 / 134 = 14.93%`).
+
+3. **Challenge: "Check HTTP error rates (`4xx` / `5xx`) by button right now!"**
+   Run:
+   ```python
+   print(pd.crosstab([clicks["variant"], clicks["cta"]], clicks["status"]))
+   ```
+   Shows `243 / 250` (`97.2%`) HTTP `201` on `buy_now` vs `4,563 / 4,750` (`96.1%`) on treatment `add_to_cart`, proving the issue with `buy_now` is **speed**, not crash rate.
+
+4. **Challenge: "Run the paper-slips-in-a-hat simulation live without `fisher_exact`!"**
+   Run:
+   ```python
+   rng = np.random.default_rng(42)
+   hat = np.array([1] * 210 + [0] * 3990)
+   hits = sum(rng.choice(hat, size=134, replace=False).sum() >= 20 for _ in range(10_000))
+   print(f"Lucky 20+ out of 10,000 draws: {hits} (simulated p <= {max(hits, 1)/10000:.4f})")
+   ```
+
+5. **Challenge: "Show me which features Logistic Regression actually weights highest!"**
+   Run in terminal (uses saved pipeline):
+   ```powershell
+   E:\Python312\python.exe -c "import json; r=json.load(open('outputs/ten_pass_results.json')); print('TOP +:', r['pass_6_ml_leakage']['top_positive_odds_ratios'][:3]); print('TOP -:', r['pass_6_ml_leakage']['top_negative_odds_ratios'][-3:])"
+   ```
+   Shows the exact learned odds multipliers from `pass_6_ml_leakage` in under 1 second.
