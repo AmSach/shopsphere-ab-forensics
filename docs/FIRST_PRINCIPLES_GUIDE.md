@@ -309,17 +309,53 @@ Upload `notebooks/shopsphere_simple_submission.ipynb` to `https://colab.research
 7. **Why does this not prove Safari caused it?** Visitors were randomized to page version, not browser. Self-selected Safari users may differ in Apple Pay setup or buying habits.
 8. **Extra data needed for product-page conversion:** Page-view exposure logs (including non-clickers) plus completed purchase records linked by `visitor_id`.
 
-### 10 Tough Follow-Up Questions
-1. **Why not just "rich iPhone owners"?** On iPhones alone, Safari is `14.93%` (`20/134`) vs iOS Chrome `4.29%` (`6/140`), `p = 0.00335`.
-2. **How did you catch the server slowdown?** Splitting `request_time` by `["variant", "cta"]` exposed Buy Now's `149ms` median (`1.94x` slower than `77ms`) and doubled `>500ms` spikes (`106` vs `53`).
-3. **Did repeat clickers ever switch buttons?** No (`0` out of `736` switched CTA).
-4. **Why Wilson CIs?** Normal intervals break at `0/5` (`0% to 0%`); Wilson bounds stay valid near `0%`.
-5. **Why did Logistic Regression beat XGBoost?** Only `210` positives across `4,200` rows; additive patterns beat tree splits on tiny positive counts (`0.5625` vs `0.5457`).
-6. **Why not OLS Linear Regression?** Predicts `57` impossible negative probabilities (`< 0`).
-7. **How could someone fake `0.86` AUC?** By leaking post-click `request_time` into `X` (`0.8630` AUC).
-8. **Why does grokking fail here?** Grokking needs a hidden exact formula; noisy human clicks memorized train (`0.9993` AUC) while validation stayed random (`0.4805` AUC).
-9. **When do bandits beat static A/B?** When slow checkouts carry latency cost `lambda >= 0.5`. At `lambda = 1.0`, Thompson Sampling beats Static 100% by `5.3x` (`12.14` vs `2.27`).
-10. **Final rollout decision?** Fix Buy Now speed (`149ms` -> `~77ms`), log page views and completed orders, then re-test.
+### 10 Tough Follow-Up Questions (Zero Jargon + Exact Words to Present)
+
+Each answer below explains **What it is**, **Why we need it**, and **Exact words to say out loud** if the professor asks.
+
+1. **Why not just "rich iPhone owners"?**
+   - **What/Why:** Critics could say iPhone buyers just click Buy Now more than Android buyers, regardless of browser. So we checked *only* iPhone users (`iOS`). Inside iPhones, Safari clicked Buy Now **`14.93%`** (`20/134`) vs Chrome **`4.29%`** (`6/140`), `p = 0.00335`.
+   - **Say out loud:** *"To rule out 'iPhone users just spend faster,' we compared Safari vs Chrome on the exact same iPhone hardware. Safari was still 3.5x higher (14.93% vs 4.29%), so the difference sits inside the browser experience, not the phone."*
+
+2. **How did you catch the server slowdown?**
+   - **What/Why:** Looking at overall speed hid the problem (`0.080s` vs `0.075s`) because `95%` of clicks still hit `Add to Cart`. When we split the stopwatch by button, `/api/v1/checkout/buy-now` took **`149ms` median (`1.94x` slower than `77ms`)**, and requests slower than half a second (`> 0.5s`) doubled (`106` vs `53`). We used **Mann-Whitney U** (lining speeds up from fastest to slowest instead of averaging) so one `4.7s` glitch does not distort the test.
+   - **Say out loud:** *"Overall latency looked fine because 95% of clicks were still Add to Cart. Once we split latency by endpoint, Buy Now was 1.94x slower at the median and slow >500ms spikes doubled from 53 to 106."*
+
+3. **Did repeat clickers ever switch buttons?**
+   - **What/Why:** `736` visitors clicked 2 to 4 times (`800` extra clicks). We checked whether anyone clicked `Add to Cart` first and then changed their mind to `Buy Now`. **`0` out of `736` switched**. So keeping each person's first click (`keep='first'`) or last click (`keep='last'`) gives the exact same rates.
+   - **Say out loud:** *"736 visitors clicked more than once, and zero of them ever switched buttons. Deduplicating to one click per visitor prevents double-counting without changing the rates."*
+
+4. **Why Wilson CIs (`wilson_ci`) instead of normal error bars?**
+   - **What it is:** Think of Desktop Safari, which only had `5` visitors and `0` Buy Now clicks (`0/5 = 0%`). Does `0/5` prove `0%` of Desktop Safari users on earth would ever buy? No, you only asked 5 people!
+   - **Why standard textbook error bars break:** The basic formula computes `p * (1 - p)`. When `p = 0`, `0 * 1 = 0`, so it reports **`0.0% to 0.0%`** - pretending 5 people gave you 100% certainty. Wilson adds a tiny mathematical buffer (like adding ~2 imaginary yeses and ~2 imaginary nos), stretching `0/5` to an honest **`0% to 43%`** uncertainty range while leaving huge groups (`n = 2,961`) practically untouched.
+   - **Say out loud:** *"When a small group has 0 clicks out of 5 visitors, standard error bars collapse to 0% to 0% and fake 100% certainty. Wilson intervals keep small groups honest by widening the uncertainty range (`0% to 43%`) instead of trusting 5 rows."*
+
+5. **Why did Logistic Regression (`0.5625`) beat XGBoost (`0.5457`)?**
+   - **What the score (`ROC-AUC`) means:** Imagine picking 1 `Buy Now` shopper and 1 `Add to Cart` shopper at random. How often does the model score the `Buy Now` shopper higher? `0.50` = pure coin flip; `1.00` = psychic perfection. Both models scored **`0.55-0.56`** (barely better than flipping a coin), proving logs alone lack intent data like cart value or user history.
+   - **How the two models think differently:**
+     - **Logistic Regression (simple scorecard):** Starts at a baseline and adds simple points (`+ points for Safari`, `- points for Windows Chrome`). Every single one of the `4,200` rows helps tune those few simple weights cleanly.
+     - **XGBoost (nested flowchart):** Asks chained IF-questions (`IF mobile -> IF Safari -> IF iOS -> IF evening -> IF IPv6`). With only `210` total `Buy Now` clicks in the whole file, chopping `210` people into tiny flowchart sub-boxes just memorizes random luck instead of general patterns.
+   - **Say out loud:** *"Using only pre-click fields, both models barely beat a coin flip (~0.56 AUC), showing web logs don't capture shopping intent. Simple Logistic Regression beat XGBoost (`0.5625` vs `0.5457`) because a simple weighted scorecard generalizes better when you only have 210 positive clicks, whereas tree splits overfit tiny buckets."*
+
+6. **Why not standard Linear Regression (`LinearRegression` / OLS)?**
+   - **What/Why:** Standard straight-line regression tries to fit a flat line that shoots past `0%` and `100%`. On low-click segments, it predicted **`57` impossible negative probabilities** (e.g., `-3%` chance of clicking). Logistic Regression wraps the score in an S-curve so every prediction stays strictly between `0%` and `100%`.
+   - **Say out loud:** *"Linear Regression predicted 57 negative click probabilities, which makes no sense. Logistic Regression keeps every prediction inside 0% to 100%."*
+
+7. **How could someone fake an `0.86` AUC model?**
+   - **What/Why (Target Leakage):** If you accidentally leave `request_time` (server speed) in the model's inputs, XGBoost jumps from `0.5457` to **`0.8630` AUC**. Not because it learned who wants Buy Now, but because **Buy Now hits a `1.94x` slower endpoint *after* the click**! It is like predicting whether someone ordered pizza by timing how long the kitchen took to bake it.
+   - **Say out loud:** *"If you include server `request_time`, XGBoost jumps to `0.86` AUC - not from predicting customer intent, but by peeking at the slower Buy Now server endpoint after the click already happened."*
+
+8. **Why does "Grokking" fail on human click data?**
+   - **What/Why:** Grokking happens on math puzzles where an exact hidden formula exists: if you train a neural network long enough with strong weight penalties, it stops memorizing and discovers the hidden rule. On `1,200` training rounds (RTX 5070), our neural net memorized training clicks up to **`0.9993` AUC**, while unseen validation clicks stayed dead flat at **`0.4805` AUC** (random noise). Human clicks do not follow a secret deterministic math formula.
+   - **Say out loud:** *"Grokking only works when data hides an exact mathematical formula. On real human clicks, training longer memorized the training set to 0.999 AUC while unseen visitors stayed at 0.48 AUC."*
+
+9. **When do Bandits (`Thompson Sampling`) beat a fixed A/B rollout?**
+   - **What/Why:** Think of each device-browser segment having a live ON/OFF scoreboard for `Buy Now`. Every time a slow Buy Now checkout hurts site speed (penalty `lambda >= 0.5` per second over `100ms`), Thompson Sampling quickly notices weak groups like `Windows | chrome` (`1.64%` uptake) cost more latency than they earn in clicks, so it stops showing Buy Now there while keeping it ON for `Mobile | safari` (`14.93%`). At `lambda = 1.0`, net utility rises `5.3x` (**`12.14` vs `2.27`**).
+   - **Say out loud:** *"If slow checkouts carry zero cost, show Buy Now to everyone. Once checkout latency matters (`lambda >= 0.5`), Thompson Sampling hides Buy Now on low-uptake Windows Chrome traffic and preserves it for Mobile Safari, raising net utility 5.3x at `lambda = 1.0`."*
+
+10. **What is the final decision?**
+    - **What/Why:** Do **not** blindly roll out globally on click-only logs (`4,200` clickers per arm without total page views cannot prove conversion lift). First fix Buy Now backend speed (`149ms` -> `~77ms`), then log page-view impressions and completed purchases, and re-run cleanly.
+    - **Say out loud:** *"Fix Buy Now backend latency first (`149ms` down to `~77ms`), add page-view and completed-order logging so we know the real denominator, and then re-test."*
 
 ---
 
