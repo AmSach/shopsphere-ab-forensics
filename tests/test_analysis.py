@@ -83,6 +83,7 @@ def test_simple_nn_bandits_and_artifacts() -> None:
     assert 'id="panel-guide"' in dashboard_html
     assert 'id="tab-btn-beyond"' in dashboard_html
     assert 'id="panel-beyond"' in dashboard_html
+    assert dashboard_html.count('class="chart-explain"') == 7
     assert "Say out loud:" in dashboard_html
     assert "Five Big Things We Uncovered" in dashboard_html
     assert "07_ols_vs_logistic_and_all_models.png" in dashboard_html

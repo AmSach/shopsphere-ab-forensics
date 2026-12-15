@@ -97,7 +97,7 @@ When slow checkouts carry a latency penalty (`lambda = 1.0`), hiding `Buy Now` o
 
 6. **"What does a p-value below 0.05 suggest in this analysis?"**
    - **Simple answer:** `Fisher p = 7.89e-6` means seeing this gap by random sampling luck alone happens `< 8` times in a million, though it does not prove revenue lift.
-   - **Beyond proof:** Confirmed with a 10,000-trial hat simulation and verified consistency across all 14 days (**Chart 3**).
+   - **Beyond proof:** Confirmed with a 10,000-trial hat simulation and verified consistency across all of August 2026 (**Chart 3**).
    - **Say out loud:** *"A p-value of 7.89e-6 shows this difference is not random luck, though significance alone never proves business profit."*
 
 7. **"Why does this result not prove that Safari caused the higher Buy Now uptake?"**
