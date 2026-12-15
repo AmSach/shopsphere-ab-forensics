@@ -175,25 +175,55 @@ shopsphere-ab-forensics/
 
 **What it is for:** All statistical, causal, speed, Bayesian, ML leakage, and missing-denominator checks in one clean ~225-line file.
 
-1. **`wilson_ci(successes, trials)` (`lines 31-39`):**
-   - **Why we need it:** Normal error bars (`p +/- 1.96*SE`) collapse to `0% to 0%` when a small group has `0/5` clicks. Wilson pulls tiny counts slightly toward 50% so small-sample uncertainty stays realistic.
-2. **`check_baseline(datasets)` (`lines 42-69`):**
+1. **`wilson_ci(successes, trials)` (`lines 32-45`):**
+   - **Why we need it:** Normal error bars (`p +/- 1.96*SE`) collapse to `0% to 0%` when a small group has `0/5` clicks. Wilson pulls tiny counts slightly toward 50% so small-sample uncertainty stays realistic (`0.0% to 43.45%` for `0/5`).
+   - **Exact formula:**
+     ```text
+     Let p = k / n and z = 1.96 (z^2 = 3.84)
+     center = (p + z^2 / (2 * n)) / (1 + z^2 / n)
+     margin = z * sqrt((p * (1 - p) + z^2 / (4 * n)) / n) / (1 + z^2 / n)
+     Range = [center - margin, center + margin]
+     ```
+2. **`check_baseline(datasets)` (`lines 48-85`):**
    - Checks `5,000` rows per arm, `4,200` unique visitors per arm, `0` crossover (`len(ctrl_ids & treat_ids)`), `5.00%` overall Buy Now, `14.93%` Mobile Safari vs `4.67%` Other (`+10.25 pp`, `3.19x`), and runs `fisher_exact` (`OR = 3.579, p = 7.89e-6`).
-3. **`check_repeats_and_ios(datasets)` (`lines 72-112`):**
-   - **Repeat-click check (`lines 74-78`):** Finds `736` repeat visitors in treatment and confirms `0` switched buttons (`unique_ctas > 1` is `0`).
-   - **Same-phone iOS check (`lines 80-86`):** Isolates `operating_system == "iOS"` and `device == "mobile"`. Compares `safari` (`14.93%`) vs `chrome` (`4.29%`) via `fisher_exact` (`OR = 3.918`, `p = 0.00335`), ruling out simple iPhone ownership bias.
-   - **Segment Wilson table (`lines 88-102`):** Computes `rate_pct` and `wilson_ci` across every OS + device + browser cell.
-4. **`check_server_speed(datasets)` (`lines 115-137`):**
+   - **Exact formulas:**
+     ```text
+     Rate (%)      = (Buy Now visitors / Total visitors in group) * 100 -> 20 / 134 = 14.93% vs 190 / 4,066 = 4.67%
+     Diff (pp)     = 14.93 - 4.67 = +10.25 pp
+     Relative Rate = 14.93 / 4.67 = 3.19x
+     Fisher OR     = (Safari_Buy * Other_Cart) / (Safari_Cart * Other_Buy) = (20 * 3,876) / (114 * 190) = 3.579
+     ```
+3. **`check_repeats_and_ios(datasets)` (`lines 88-131`):**
+   - **Repeat-click check:** Finds `736` repeat visitors in treatment and confirms `0` switched buttons (`unique_ctas > 1` is `0`).
+   - **Same-phone iOS check:** Isolates `operating_system == "iOS"` and `device == "mobile"`. Compares `safari` (`14.93%`) vs `chrome` (`4.29%`) via `fisher_exact` (`OR = 3.918`, `p = 0.00335`), ruling out simple iPhone ownership bias.
+   - **Segment Wilson table:** Computes `rate_pct` and `wilson_ci` across every OS + device + browser cell.
+4. **`check_server_speed(datasets)` (`lines 134-159`):**
    - Splits `request_time` by `["variant", "cta"]`: Buy Now (`0.149s` median) is **`1.94x` slower** than Treatment Add to Cart (`0.077s`), and `>500ms` slow spikes doubled (`106` treatment vs `53` control). Uses `mannwhitneyu` (rank-based test immune to 4.7s outliers).
-5. **`check_bayesian_and_shrinkage(datasets)` (`lines 140-175`):**
+   - **Exact formulas:**
+     ```text
+     Median Ratio     = median(Buy Now rt) / median(Add to Cart rt) = 0.149s / 0.077s = 1.94x
+     Slow Spike Count = sum(request_time > 0.5s) -> 106 Treatment vs 53 Control
+     ```
+5. **`check_bayesian_and_shrinkage(datasets)` (`lines 162-198`):**
    - Draws `100,000` Beta samples (`P(Safari > Other) = 0.99999`, `95%` credible lift `[5.16, 17.25]` pp).
-   - Blends every `(device, browser)` group with `40` pseudo-visitors at the global `5%` rate so tiny noisy cells (`desktop | safari`, `0/5`) shrink toward `~4.4%` while big cells (`mobile | chrome`, `n=2,961`) barely move.
-6. **`check_models_and_leakage(datasets)` (`lines 178-218`):**
+   - Blends every `(device, browser)` group with `40` imaginary visitors at the global `5%` average so tiny noisy cells (`desktop | safari`, `0/5`) shrink toward `4.44%` while big cells (`mobile | chrome`, `n=2,961`) barely move.
+   - **Exact formula:**
+     ```text
+     alpha_0 = 0.05 * 40 = 2 (total imaginary pool +40)
+     Adjusted Rate = (2 + k) / (40 + n)
+     Example 0/5 -> (2 + 0) / (40 + 5) = 4.44%
+     ```
+6. **`check_models_and_leakage(datasets)` (`lines 201-245`):**
    - Benchmarks 5-fold CV `LogisticRegression` (`0.5625` AUC) vs `XGBClassifier` (`0.5457` AUC) on strictly pre-click fields (`device`, `browser`, `operating_system`, `protocol`, `ist_hour`, `ist_dayofweek`, `is_ipv6`).
    - Shows `LinearRegression` (OLS) produces `57` invalid negative probability predictions (`< 0`).
    - Shows adding post-click `request_time` fakes `0.8630` AUC (**target leakage**).
-7. **`check_missing_page_views()` & `run_all_checks()` (`lines 221-251`):**
+7. **`check_missing_page_views()` & `run_all_checks()` (`lines 248-270`):**
    - Computes the `5 x 5` unknown page-view CTR matrix (`-11.6 pp` to `+11.6 pp`) and saves everything to `outputs/analysis_results.json`.
+   - **Exact formulas:**
+     ```text
+     CTR (%)           = (4,200 / Assumed Page Views) * 100
+     Implied Lift (pp) = Treatment CTR - Control CTR
+     ```
 
 ---
 
@@ -203,7 +233,13 @@ shopsphere-ab-forensics/
 
 1. **`build_pre_click_features(df)` (`lines 24-37`):** Extracts `device`, `browser`, `operating_system`, `protocol`, `os_x_browser`, cyclical clock (`hour_sin`, `hour_cos` so `23:00` sits next to `00:00`), `is_weekend`, `is_ipv6`.
 2. **`train_simple_nn(treatment_visitors, epochs=80)` (`lines 40-71`):** Runs a 2-layer PyTorch net (`Linear(D -> 32) -> SiLU -> Dropout(0.25) -> Linear(32 -> 1)`) across 5 CV folds with `AdamW(lr=5e-3)`, `BCEWithLogitsLoss`, `loss.backward()`, and `clip_grad_norm_(..., 1.0)`.
-3. **`run_bandit_sweep(treatment_visitors)` (`lines 74-96`):** Sweeps `lambda_penalty` across `[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]` using `reward = buy_now - lambda * max(0, rt - 0.10)`. At `lambda = 1.0`, Thompson Sampling (`12.14`) beats Static 100% (`2.27`).
+3. **`run_bandit_sweep(treatment_visitors)` (`lines 79-104`):** Sweeps `lambda_penalty` across `[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]`. At `lambda = 1.0`, Thompson Sampling (`12.14`) beats Static 100% (`2.27`).
+   - **Exact formula:**
+     ```text
+     For each visitor shown Buy Now:
+     reward = buy_now (1 or 0) - lambda * max(0, request_time - 0.10)
+     Dashboard rule: extra_delay = 0.149s - 0.100s = 0.049s -> SHOW BUY NOW when (Segment Rate - lambda * 0.049) > 0
+     ```
 4. **`predict_server_latency(combined_clicks)` (`lines 99-128`):** Predicts `log1p(request_time)` across `10,000` requests using `Ridge` vs `XGBRegressor`.
 
 ---

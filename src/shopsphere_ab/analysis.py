@@ -31,6 +31,11 @@ from shopsphere_ab.parser import (
 
 def wilson_ci(successes: int, trials: int, z: float = 1.96) -> tuple[float, float]:
     """Safe 95% proportion interval that works even when successes == 0."""
+    # Exact formula:
+    # Let p = k / n and z = 1.96 (z^2 = 3.84)
+    # center = (p + z^2 / (2 * n)) / (1 + z^2 / n)
+    # margin = z * sqrt((p * (1 - p) + z^2 / (4 * n)) / n) / (1 + z^2 / n)
+    # Range = [center - margin, center + margin] (gives 0.0% to 43.45% for 0/5, instead of fake 0% to 0%).
     if trials == 0:
         return (0.0, 0.0)
     p = successes / trials
@@ -49,9 +54,15 @@ def check_baseline(datasets: ExperimentDatasets) -> dict[str, Any]:
     summary = tv.groupby("visitor_group")["is_buy_now"].agg(
         visitors="count", buy_now_visitors="sum", rate="mean"
     )
+    # Exact formulas (Buy Now Share & Lift):
+    # Rate (%) = (Buy Now visitors / Total visitors in group) * 100 -> 20 / 134 = 14.93% vs 190 / 4,066 = 4.67%
+    # Diff (pp) = 14.93 - 4.67 = +10.25 pp
+    # Relative Rate = 14.93 / 4.67 = 3.19x
     safari_rate = float(summary.loc["Mobile Safari", "rate"])
     other_rate = float(summary.loc["Other visitors", "rate"])
 
+    # Fisher Odds Ratio:
+    # OR = (Safari_Buy * Other_Cart) / (Safari_Cart * Other_Buy) = (20 * 3,876) / (114 * 190) = 3.579
     table = pd.crosstab(tv["visitor_group"], tv["cta"]).loc[
         ["Mobile Safari", "Other visitors"], ["buy_now", "add_to_cart"]
     ]
@@ -131,6 +142,9 @@ def check_server_speed(datasets: ExperimentDatasets) -> dict[str, Any]:
 
     treat_atc = datasets.treatment_clicks.loc[datasets.treatment_clicks["cta"] == "add_to_cart", "request_time"]
     treat_bn = datasets.treatment_clicks.loc[datasets.treatment_clicks["cta"] == "buy_now", "request_time"]
+    # Exact formulas (Server Slowdown & Tail Spikes):
+    # Median Ratio = median(Buy Now rt) / median(Add to Cart rt) = 0.149s / 0.077s = 1.94x
+    # Slow Spike Count = sum(request_time > 0.5s) (106 Treatment vs 53 Control)
     _, mwu_p = mannwhitneyu(treat_bn, treat_atc, alternative="two-sided")
 
     return {
@@ -159,7 +173,9 @@ def check_bayesian_and_shrinkage(datasets: ExperimentDatasets, seed: int = 42) -
     o_draws = rng.beta(1 + o_k, 1 + o_n - o_k, size=100_000)
     diff_pp = (s_draws - o_draws) * 100.0
 
-    # Blend tiny groups with 40 pseudo-visitors at the global 5% rate so 0/5 does not look like 0%.
+    # Exact formula (Small-Group Adjustment / Shrinkage):
+    # Mixes every browser bucket (k clicks out of n) with 40 imaginary visitors at the overall 5% average (alpha_0 = 0.05 * 40 = 2, total +40):
+    # Adjusted Rate = (2 + k) / (40 + n) -> pulls 0/5 safely to (2 + 0) / (40 + 5) = 4.44%, while mobile | chrome (n=2,961) barely moves.
     global_rate = float(tv["is_buy_now"].mean())
     alpha_0, beta_0 = global_rate * 40.0, (1.0 - global_rate) * 40.0
     shrunk = []
@@ -234,6 +250,9 @@ def check_models_and_leakage(datasets: ExperimentDatasets, seed: int = 42) -> di
 
 def check_missing_page_views() -> list[dict[str, Any]]:
     """Show true CTR lift across unknown Control and Treatment page-view counts."""
+    # Exact formulas (Missing Page-View CTR Lift):
+    # CTR (%) = (4,200 / Assumed Page Views) * 100
+    # Implied Lift (pp) = Treatment CTR - Control CTR
     views = [25_000, 40_000, 50_000, 60_000, 80_000]
     return [
         {

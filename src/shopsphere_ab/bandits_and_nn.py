@@ -85,6 +85,8 @@ def run_bandit_sweep(treatment_visitors: pd.DataFrame) -> list[dict[str, Any]]:
 
     rows = []
     for lam in [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]:
+        # Exact formula (Bandit Net Utility):
+        # For each visitor shown Buy Now: reward = buy_now (1 or 0) - lambda * max(0, request_time - 0.10)
         rewards = buy_now - lam * extra_lat
         rng, stats, ts_total, shows = np.random.default_rng(42), {}, 0.0, 0
         for seg, r in zip(segs, rewards):
