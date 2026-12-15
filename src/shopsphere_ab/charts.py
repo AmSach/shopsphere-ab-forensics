@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html
+import re
 from pathlib import Path
 from typing import Any
 
@@ -172,16 +174,169 @@ def plot_ml_and_missing_views(results: dict[str, Any], out_dir: Path) -> Path:
     return out
 
 
+def _heading_slug(text: str) -> str:
+    """Create a GitHub-style anchor slug from plain heading text."""
+    cleaned = re.sub(r"`([^`]+)`", r"\1", text).lower()
+    cleaned = re.sub(r"[^a-z0-9\s-]", "", cleaned)
+    return re.sub(r"\s+", "-", cleaned.strip())
+
+
+def _format_inline(raw_text: str) -> str:
+    """Convert inline code, links, bold, and italics into safe HTML."""
+    code_tokens: list[str] = []
+
+    def _hold_code(match: re.Match[str]) -> str:
+        code_tokens.append(f"<code>{html.escape(match.group(1))}</code>")
+        return f"@@CODE{len(code_tokens) - 1}@@"
+
+    staged = re.sub(r"`([^`]+)`", _hold_code, raw_text)
+    escaped = html.escape(staged)
+    escaped = re.sub(
+        r"\[([^\]]+)\]\(([^)]+)\)",
+        lambda m: f'<a href="{m.group(2)}" class="guide-link">{m.group(1)}</a>',
+        escaped,
+    )
+    escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", escaped)
+    for idx, code_html in enumerate(code_tokens):
+        escaped = escaped.replace(f"@@CODE{idx}@@", code_html)
+    return escaped
+
+
+def render_markdown_to_html(markdown_text: str) -> str:
+    """Turn FIRST_PRINCIPLES_GUIDE.md into clean HTML for the dashboard viewer."""
+    lines = markdown_text.splitlines()
+    blocks: list[str] = []
+    idx = 0
+
+    while idx < len(lines):
+        line = lines[idx]
+        stripped = line.strip()
+
+        # Step 1: Fenced code blocks.
+        if stripped.startswith("```"):
+            lang = stripped[3:].strip() or "text"
+            code_lines: list[str] = []
+            idx += 1
+            while idx < len(lines) and not lines[idx].strip().startswith("```"):
+                code_lines.append(html.escape(lines[idx]))
+                idx += 1
+            blocks.append(f'<pre data-lang="{html.escape(lang)}"><code>{chr(10).join(code_lines)}</code></pre>')
+            idx += 1
+            continue
+
+        if not stripped:
+            idx += 1
+            continue
+        if stripped == "---":
+            blocks.append("<hr />")
+            idx += 1
+            continue
+
+        # Step 2: Headings (h1-h3) with matching GitHub anchor IDs.
+        heading_match = re.match(r"^(#{1,3})\s+(.*)$", line)
+        if heading_match:
+            level = len(heading_match.group(1))
+            title_raw = heading_match.group(2).strip()
+            slug = _heading_slug(title_raw)
+            blocks.append(f'<h{level} id="{slug}">{_format_inline(title_raw)}</h{level}>')
+            idx += 1
+            continue
+
+        # Step 3: Pipe-delimited Markdown tables.
+        if stripped.startswith("|") and idx + 1 < len(lines) and re.match(r"^\|[\s:|-]+\|?$", lines[idx + 1].strip()):
+            headers = [cell.strip() for cell in stripped.strip("|").split("|")]
+            idx += 2
+            body_rows: list[list[str]] = []
+            while idx < len(lines) and lines[idx].strip().startswith("|"):
+                cells = [cell.strip() for cell in lines[idx].strip().strip("|").split("|")]
+                body_rows.append(cells)
+                idx += 1
+            head_html = "".join(f"<th>{_format_inline(cell)}</th>" for cell in headers)
+            rows_html = "".join(
+                "<tr>" + "".join(f"<td>{_format_inline(cell)}</td>" for cell in row) + "</tr>"
+                for row in body_rows
+            )
+            blocks.append(f'<div class="table-wrap"><table><thead><tr>{head_html}</tr></thead><tbody>{rows_html}</tbody></table></div>')
+            continue
+
+        # Step 4: Blockquotes (such as live speaking scripts).
+        if stripped.startswith(">"):
+            quote_lines: list[str] = []
+            while idx < len(lines) and lines[idx].strip().startswith(">"):
+                quote_lines.append(lines[idx].strip().lstrip(">").strip())
+                idx += 1
+            blocks.append(f'<blockquote class="say-out-loud">{_format_inline(" ".join(quote_lines))}</blockquote>')
+            continue
+
+        # Step 5: Ordered and unordered lists (preserving numbered counts across blank lines).
+        list_start = re.match(r"^(\s*)([-*]|(\d+)\.)\s+", line)
+        if list_start:
+            is_ordered = list_start.group(3) is not None
+            tag = "ol" if is_ordered else "ul"
+            start_attr = f' start="{list_start.group(3)}"' if is_ordered and list_start.group(3) != "1" else ""
+            list_items: list[str] = []
+            while idx < len(lines):
+                if not lines[idx].strip():
+                    if idx + 1 < len(lines) and re.match(r"^(\s*)([-*]|\d+\.)\s+", lines[idx + 1]):
+                        idx += 1
+                        continue
+                    break
+                item_match = re.match(r"^(\s*)([-*]|\d+\.)\s+(.*)$", lines[idx])
+                if not item_match:
+                    break
+                indent = len(item_match.group(1))
+                content = item_match.group(3)
+                is_sub = indent >= 2 or bool(item_match.group(2) in {"-", "*"} and is_ordered)
+                sub_class = ' class="sub-item"' if is_sub else ""
+                if "**Say out loud:**" in content:
+                    sub_class = ' class="say-out-loud"'
+                list_items.append(f"<li{sub_class}>{_format_inline(content)}</li>")
+                idx += 1
+            blocks.append(f"<{tag}{start_attr}>{''.join(list_items)}</{tag}>")
+            continue
+
+        # Step 6: Plain paragraphs.
+        para_lines = [stripped]
+        idx += 1
+        while idx < len(lines):
+            nxt = lines[idx].strip()
+            if not nxt or nxt == "---" or nxt.startswith(("#", "```", "|", ">")) or re.match(r"^(\s*)([-*]|\d+\.)\s+", lines[idx]):
+                break
+            para_lines.append(nxt)
+            idx += 1
+        blocks.append(f'<p>{_format_inline(" ".join(para_lines))}</p>')
+
+    return "\n".join(blocks)
+
+
+def sync_guide_into_dashboard() -> Path:
+    """Embed rendered FIRST_PRINCIPLES_GUIDE.md directly into outputs/dashboard.html."""
+    guide_path = PROJECT_ROOT / "docs" / "FIRST_PRINCIPLES_GUIDE.md"
+    dashboard_path = PROJECT_ROOT / "outputs" / "dashboard.html"
+    guide_html = render_markdown_to_html(guide_path.read_text(encoding="utf-8"))
+    dashboard_text = dashboard_path.read_text(encoding="utf-8")
+
+    marker_pattern = re.compile(r"<!-- GUIDE_HTML_START -->.*?<!-- GUIDE_HTML_END -->", re.DOTALL)
+    replacement = f"<!-- GUIDE_HTML_START -->\n{guide_html}\n        <!-- GUIDE_HTML_END -->"
+    if not marker_pattern.search(dashboard_text):
+        raise ValueError("Missing GUIDE_HTML_START / GUIDE_HTML_END markers in outputs/dashboard.html")
+    dashboard_path.write_text(marker_pattern.sub(lambda _: replacement, dashboard_text, count=1), encoding="utf-8")
+    return dashboard_path
+
+
 def generate_all_charts() -> list[Path]:
     ds = load_experiment_datasets()
     res = run_all_checks()
     out_dir = PROJECT_ROOT / "outputs" / "charts"
     out_dir.mkdir(parents=True, exist_ok=True)
-    return [
+    saved = [
         plot_ios_and_shrinkage(res, out_dir),
         plot_server_speed(ds, res, out_dir),
         plot_ml_and_missing_views(res, out_dir),
     ]
+    saved.append(sync_guide_into_dashboard())
+    return saved
 
 
 if __name__ == "__main__":

@@ -73,3 +73,8 @@ def test_simple_nn_bandits_and_artifacts() -> None:
     for doc in ["README.md", "LINKEDIN_POST.md", "docs/FIRST_PRINCIPLES_GUIDE.md"]:
         text = (Path(PROJECT_ROOT) / doc).read_text(encoding="utf-8")
         assert "\u2014" not in text and "\u2013" not in text
+
+    dashboard_html = (Path(PROJECT_ROOT) / "outputs" / "dashboard.html").read_text(encoding="utf-8")
+    assert 'id="tab-btn-guide"' in dashboard_html
+    assert 'id="panel-guide"' in dashboard_html
+    assert "Say out loud:" in dashboard_html

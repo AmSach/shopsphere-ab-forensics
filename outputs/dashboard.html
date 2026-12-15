@@ -81,13 +81,191 @@
       display: block;
     }
     .chart-title { font-size: 0.9rem; color: var(--muted); margin-bottom: 10px; }
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .tab-panel[hidden] { display: none; }
+    .guide-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .guide-search {
+      flex: 1 1 260px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .guide-search:focus { border-color: var(--emerald); }
+    .ghost-btn {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ghost-btn:hover { border-color: var(--sky); color: var(--sky); }
+    .guide-layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .guide-toc {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .guide-toc-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .guide-toc a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.83rem;
+      padding: 5px 8px;
+      border-radius: 6px;
+      line-height: 1.35;
+    }
+    .guide-toc a.toc-sub { padding-left: 18px; font-size: 0.79rem; }
+    .guide-toc a:hover, .guide-toc a.active-link {
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .guide-article {
+      min-width: 0;
+      padding: 26px 28px;
+    }
+    .guide-article h1 { font-size: 1.55rem; margin-bottom: 10px; }
+    .guide-article h2 {
+      font-size: 1.25rem;
+      margin: 28px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--sky);
+    }
+    .guide-article h3 { font-size: 1.03rem; margin: 20px 0 8px; color: var(--amber); }
+    .guide-article p { margin: 10px 0; color: #dbe3ef; max-width: 78ch; }
+    .guide-article ul, .guide-article ol { margin: 10px 0 14px 22px; max-width: 78ch; }
+    .guide-article li { margin: 7px 0; color: #dbe3ef; }
+    .guide-article li.sub-item {
+      display: block;
+      margin: 4px 0 4px 12px;
+      padding-left: 12px;
+      border-left: 2px solid var(--border);
+      color: var(--muted);
+    }
+    .guide-article li.say-out-loud,
+    .guide-article blockquote.say-out-loud {
+      display: block;
+      margin: 8px 0 12px 12px;
+      padding: 10px 14px;
+      border-left: 3px solid var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+      border-radius: 0 8px 8px 0;
+      color: #ecfdf5;
+    }
+    .guide-article code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+    .guide-article pre {
+      position: relative;
+      background: #07090d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .guide-article pre code { background: transparent; padding: 0; font-size: 0.83rem; line-height: 1.5; }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      border-radius: 6px;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--emerald); }
+    .guide-article hr { border: 0; border-top: 1px solid var(--border); margin: 24px 0; }
+    .guide-article a.guide-link { color: var(--sky); text-decoration: none; }
+    .guide-article a.guide-link:hover { text-decoration: underline; }
+    .table-wrap { overflow-x: auto; margin: 12px 0 18px; }
+    .guide-match-hide { display: none !important; }
+    @media (max-width: 900px) {
+      .guide-layout { grid-template-columns: 1fr; }
+      .guide-toc { position: static; max-height: none; }
+      .guide-article { padding: 18px 16px; }
+      .sim-grid, .gallery { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .tabs, .guide-toolbar, .guide-toc, .copy-btn { display: none !important; }
+      body { background: #fff; color: #111; }
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>ShopSphere BrewCraft Kettle A/B Test &amp; RTX 5070 ML Dashboard</h1>
     <p class="subtitle">10,000 Nginx click requests, same-phone iOS comparison, server latency audit, and GPU-trained bandits.</p>
+    <div class="tabs" role="tablist" aria-label="Workspace view">
+      <button id="tab-btn-dash" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-dash" type="button">Dashboard &amp; Simulators</button>
+      <button id="tab-btn-guide" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-guide" type="button">First-Principles Handbook</button>
+    </div>
   </header>
+
+  <div id="panel-dash" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-dash">
 
   <section style="margin-bottom: 28px;">
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
@@ -198,6 +376,174 @@
       <img src="charts/06_grokking_and_bandit_frontier.png" alt="Grokking test and bandit frontier" />
     </div>
   </section>
+  </div>
+
+  <div id="panel-guide" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-guide" hidden>
+    <div class="guide-toolbar">
+      <input id="guide-search" class="guide-search" type="search" placeholder="Search handbook (e.g. Wilson, XGBoost, Say out loud, Bandit, latency)..." aria-label="Search handbook" />
+      <span id="guide-search-count" class="kpi-note"></span>
+      <button id="guide-clear-btn" class="ghost-btn" type="button">Clear</button>
+      <button id="guide-print-btn" class="ghost-btn" type="button">Print / PDF</button>
+      <button id="guide-back-btn" class="ghost-btn" type="button">Back to Dashboard</button>
+    </div>
+
+    <div class="guide-layout">
+      <aside class="card guide-toc" aria-label="Handbook sections">
+        <div class="guide-toc-title">On This Page</div>
+        <nav id="guide-toc-nav"></nav>
+      </aside>
+
+      <article id="guide-article" class="card guide-article">
+        <!-- GUIDE_HTML_START -->
+<h1 id="shopsphere-ab-test-complete-hand-holding-engineering-handbook">ShopSphere A/B Test: Complete Hand-Holding Engineering Handbook</h1>
+<p>Live Dashboard: <strong>https://shopsphereforensics.vercel.app</strong></p>
+<p>This single document explains <strong>everything</strong> in <code>shopsphere-ab-forensics</code> from zero. Nothing is left out or assumed. Even if you have never written Python, machine learning, statistics, or JavaScript before, you can read this top to bottom, understand every file and line, run the demo live in front of your professor, answer every follow-up question, and edit or add features yourself.</p>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol><li><a href="#1-purpose-of-the-research-what-we-found-how-this-helps-and-raw-log-dictionary" class="guide-link">Purpose of the Research, What We Found, How This Helps, and Raw Log Dictionary</a></li><li><a href="#2-the-7-first-principles-ideas-behind-every-check" class="guide-link">The 7 First-Principles Ideas Behind Every Check</a></li><li><a href="#3-python-pandas-regex-ml-and-javascript-cheat-sheet-from-zero" class="guide-link">Python, Pandas, Regex, ML, and JavaScript Cheat Sheet (From Zero)</a></li><li><a href="#4-simplified-project-map-folders-layers-and-the-4-data-tables" class="guide-link">Simplified Project Map: Folders, Layers, and the 4 Data Tables</a></li><li><a href="#5-every-file-explained-line-by-line" class="guide-link">Every File Explained Line by Line</a></li><li class="sub-item"><a href="#51-srcshopsphere_abparserpy" class="guide-link">5.1 <code>src/shopsphere_ab/parser.py</code></a></li><li class="sub-item"><a href="#52-srcshopsphere_abanalysispy" class="guide-link">5.2 <code>src/shopsphere_ab/analysis.py</code></a></li><li class="sub-item"><a href="#53-srcshopsphere_abbandits_and_nnpy" class="guide-link">5.3 <code>src/shopsphere_ab/bandits_and_nn.py</code></a></li><li class="sub-item"><a href="#54-srcshopsphere_abchartspy-and-saved-outputs" class="guide-link">5.4 <code>src/shopsphere_ab/charts.py</code> and Saved Outputs</a></li><li class="sub-item"><a href="#55-outputsdashboardhtml-and-verceljson-live-website" class="guide-link">5.5 <code>outputs/dashboard.html</code> and <code>vercel.json</code> (Live Website)</a></li><li class="sub-item"><a href="#56-scriptsbuild_simple_notebookpy-and-notebooksshopsphere_simple_submissionipynb" class="guide-link">5.6 <code>scripts/build_simple_notebook.py</code> and <code>notebooks/shopsphere_simple_submission.ipynb</code></a></li><li class="sub-item"><a href="#57-teststest_analysispy" class="guide-link">5.7 <code>tests/test_analysis.py</code></a></li><li><a href="#6-step-by-step-setup-and-run-guide-windows-linux-google-colab" class="guide-link">Step-by-Step Setup and Run Guide (Windows, Linux, Google Colab)</a></li><li><a href="#7-cookbook-how-to-edit-code-and-add-new-features-yourself" class="guide-link">Cookbook: How to Edit Code and Add New Features Yourself</a></li><li><a href="#8-professor-qa-bank-all-8-rubric-questions--10-tough-follow-ups" class="guide-link">Professor Q&amp;A Bank (All 8 Rubric Questions + 10 Tough Follow-Ups)</a></li><li><a href="#9-live-hackathon-demo-playbook-and-common-mistakes" class="guide-link">Live Hackathon Demo Playbook and Common Mistakes</a></li></ol>
+<hr />
+<h2 id="1-purpose-of-the-research-what-we-found-how-this-helps-and-raw-log-dictionary">1. Purpose of the Research, What We Found, How This Helps, and Raw Log Dictionary</h2>
+<h3 id="11-purpose-of-the-research">1.1 Purpose of the Research</h3>
+<p>An online store called <strong>ShopSphere</strong> sells a kettle (<code>BC-K100</code>, BrewCraft Precision Pour-Over Kettle, Rs 4,499). They ran an A/B test on the kettle&#x27;s product page:</p>
+<ul><li><strong>Control page (old page):</strong> Has one yellow button: <strong>Add to Cart</strong>.</li><li><strong>Treatment page (new page):</strong> Has two stacked buttons: <strong>Add to Cart</strong> plus a new orange button: <strong>Buy Now</strong>.</li></ul>
+<p>We were given two Nginx web server log files containing <code>5,000</code> click lines each (<code>10,000</code> total lines). The purpose of this research was to answer three real engineering and business questions before ShopSphere decides whether to roll Buy Now out to all shoppers:</p>
+<ol><li><strong>Who actually picks Buy Now?</strong> On the new page, do Mobile Safari visitors pick Buy Now more often than other visitors, and is that driven by the browser or simply by iPhone ownership?</li><li><strong>Does Buy Now hurt server speed or reliability?</strong> Does adding a second checkout button slow down response times or increase HTTP errors?</li><li><strong>What can we NOT prove from these logs?</strong> Because the logs only record button clicks (<code>4,200</code> clicking visitors per page) and never record total product-page views or completed purchases, can anyone honestly claim Buy Now increased overall conversion or revenue?</li></ol>
+<h3 id="12-what-we-found-verified-numbers">1.2 What We Found (Verified Numbers)</h3>
+<ol><li><strong>Mobile Safari vs Everyone Else:</strong> On the treatment page (<code>4,200</code> unique visitors), <code>210</code> clicked Buy Now (<code>5.00%</code>). Mobile Safari visitors chose Buy Now <strong><code>14.93%</code></strong> of the time (<code>20/134</code>) vs <strong><code>4.67%</code></strong> (<code>190/4,066</code>) for everyone else (<code>+10.25 pp</code>, <code>3.19x</code> relative rate, Fisher <code>OR = 3.579</code>, <code>p = 7.89e-6</code>).</li><li><strong>Same-Phone iPhone Natural Check:</strong> Comparing only iPhone users inside the treatment log ruled out the &quot;rich iPhone owner&quot; excuse: <code>iOS Safari</code> hit <strong><code>14.93%</code></strong> (<code>20/134</code>) while <code>iOS Chrome</code> sat at <strong><code>4.29%</code></strong> (<code>6/140</code>), a <strong><code>3.48x</code> gap</strong> (<code>p = 0.00335</code>) on the exact same Apple hardware. Meanwhile, <code>Windows desktop chrome</code> was only <strong><code>1.64%</code></strong> (<code>4/244</code>).</li><li><strong>Hidden <code>1.94x</code> Server Slowdown:</strong> Overall treatment speed looked normal (<code>0.080s</code> median vs <code>0.075s</code> control) because <code>95%</code> of clicks were still Add to Cart. Splitting by endpoint showed <code>/api/v1/checkout/buy-now/BC-K100</code> took <strong><code>0.149s</code> median (<code>1.94x</code> slower</strong> than <code>0.077s</code> Add to Cart), and slow requests over half a second (<code>&gt; 0.5s</code>) <strong>doubled</strong> (<code>106</code> in treatment vs <code>53</code> in control).</li><li><strong>100% Repeat-Click Consistency:</strong> <code>736</code> treatment visitors clicked 2 to 4 times (<code>800</code> extra clicks), and <strong><code>0</code> out of <code>736</code> ever switched buttons</strong>.</li><li><strong>ML Ceiling, Target Leakage, and Grokking:</strong> Using strictly pre-click fields, <code>LogisticRegression</code> (<code>0.5625</code> ROC-AUC) beat <code>XGBoost</code> (<code>0.5457</code>), while standard linear regression (<code>LinearRegression</code>) produced <code>57</code> invalid negative probability predictions. Adding <code>request_time</code> jumped XGBoost to <code>0.8630</code> AUC because of <strong>target leakage</strong> (server speed happens after the click). A 1,200-epoch RTX 5070 grokking stress test (<code>outputs/grokking_and_bandit_results.json</code>) memorized training clicks to <code>0.9993</code> AUC while validation stayed at <code>0.4805</code>, proving noisy user clicks cannot be grokked.</li><li><strong>When Live Routing (Bandits) Wins:</strong> When slow checkouts carry a latency cost (<code>lambda = 1.0</code> per second over <code>100ms</code>), Thompson Sampling (<code>12.14</code> net utility) beats showing Buy Now to 100% of users (<code>2.27</code>) by <strong><code>5.3x</code></strong> by hiding Buy Now on low-uptake segments like Windows Chrome.</li></ol>
+<h3 id="13-how-this-helps-shopsphere">1.3 How This Helps ShopSphere</h3>
+<ol><li><strong>Stops a Bad Blind Rollout:</strong> Prevents leadership from shipping a feature globally based on click-only logs where the page-view denominator and completed orders are missing.</li><li><strong>Gives Backend Engineering an Exact Target:</strong> Pinpoints that <code>/api/v1/checkout/buy-now</code> needs latency tuning (<code>149ms</code> median -&gt; <code>~77ms</code>) before scaling traffic, even though HTTP <code>201</code> success rates look healthy.</li><li><strong>Defines the Next Experiment &amp; Selective Rollout Strategy:</strong> Shows exactly what tracking to add (page-view impressions + order completions) and proves how contextual bandit routing protects checkout speed on low-uptake desktop traffic while preserving Buy Now for high-uptake Mobile Safari users.</li></ol>
+<hr />
+<h3 id="14-one-real-log-line-complete-raw-log-dictionary">1.4 One Real Log Line &amp; Complete Raw Log Dictionary</h3>
+<p>Here is line 4 from <code>data/treatment_add_to_cart_buy_now_access.log</code>:</p>
+<pre data-lang="text"><code>198.51.100.248 - - [01/Aug/2026:02:40:04 +0530] &quot;POST /api/v1/checkout/buy-now/BC-K100 HTTP/2.0&quot; 201 240 &quot;https://www.shopsphere.example/product/brewcraft-precision-pour-over-kettle/BC-K100&quot; &quot;Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36&quot; rt=0.179 request_id=729b6035b12720e88817f5ba visitor_id=v_0f790aa0bcd7ec01 experiment=cart_button_v1 variant=treatment device=desktop browser=chrome cta=buy_now</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Raw Field</th><th>Example Value</th><th>What It Means</th><th>Known Before Click?</th></tr></thead><tbody><tr><td><code>ip</code></td><td><code>198.51.100.248</code></td><td>Visitor IPv4 or IPv6 (<code>2001:db8:...</code>) address</td><td>Yes</td></tr><tr><td><code>time</code></td><td><code>01/Aug/2026:02:40:04 +0530</code></td><td>Date and time in India Standard Time (<code>+0530</code>)</td><td>Yes</td></tr><tr><td><code>method</code></td><td><code>POST</code></td><td>HTTP request type (<code>POST</code> = sending an action)</td><td>Yes</td></tr><tr><td><code>path</code></td><td><code>/api/v1/checkout/buy-now/BC-K100</code></td><td>Server route called</td><td>After click</td></tr><tr><td><code>protocol</code></td><td><code>HTTP/2.0</code></td><td>Network version (<code>HTTP/1.1</code>, <code>HTTP/2.0</code>, <code>HTTP/3.0</code>)</td><td>Yes</td></tr><tr><td><code>status</code></td><td><code>201</code></td><td>Server reply code (<code>201</code> OK, <code>400/409/429</code> client error, <code>500/502</code> server error)</td><td><strong>No (after click)</strong></td></tr><tr><td><code>bytes</code></td><td><code>240</code></td><td>Response size in bytes</td><td><strong>No (after click)</strong></td></tr><tr><td><code>referrer</code></td><td><code>https://www.shopsphere.example/...</code></td><td>Kettle page URL</td><td>Yes</td></tr><tr><td><code>user_agent</code></td><td><code>Mozilla/5.0 (Macintosh; ...)</code></td><td>Browser self-description string (reveals OS + phone model)</td><td>Yes</td></tr><tr><td><code>rt</code> (<code>request_time</code>)</td><td><code>0.179</code></td><td>Server stopwatch time in seconds</td><td><strong>No (after click)</strong></td></tr><tr><td><code>request_id</code></td><td><code>729b6035b12720e88817f5ba</code></td><td>Unique ID for this click</td><td><strong>No (after click)</strong></td></tr><tr><td><code>visitor_id</code></td><td><code>v_0f790aa0bcd7ec01</code></td><td>Visitor ID</td><td>Yes</td></tr><tr><td><code>experiment</code></td><td><code>cart_button_v1</code></td><td>A/B test name</td><td>Yes</td></tr><tr><td><code>variant</code></td><td><code>treatment</code></td><td><code>control</code> or <code>treatment</code></td><td>Yes</td></tr><tr><td><code>device</code></td><td><code>desktop</code></td><td><code>mobile</code> or <code>desktop</code></td><td>Yes</td></tr><tr><td><code>browser</code></td><td><code>chrome</code></td><td><code>chrome</code>, <code>safari</code>, <code>opera</code>, <code>uc_browser</code>, <code>edge</code>, <code>firefox</code>, <code>samsung_internet</code>, <code>brave</code>, <code>other</code></td><td>Yes</td></tr><tr><td><code>cta</code> (optional)</td><td><code>buy_now</code></td><td>Button clicked (<code>buy_now</code> or <code>add_to_cart</code>; missing in Control log)</td><td><strong>Target label</strong></td></tr></tbody></table></div>
+<p>Plus <strong>8 helper columns</strong> created inside <code>parser.py</code>: <code>timestamp</code> (UTC), <code>ist_date</code>, <code>ist_hour</code>, <code>ist_dayofweek</code>, <code>operating_system</code>, <code>is_ipv6</code>, <code>is_http_success</code>, <code>is_buy_now</code>, <code>is_mobile_safari</code>.</p>
+<hr />
+<h2 id="2-the-7-first-principles-ideas-behind-every-check">2. The 7 First-Principles Ideas Behind Every Check</h2>
+<ol><li><strong>Count people, not button mashes:</strong> <code>5,000</code> clicks came from <code>4,200</code> people (<code>736</code> treatment visitors clicked 2-4 times). Sort by time and keep each person&#x27;s <strong>first click</strong>.</li><li><strong>The &quot;paper slips in a hat&quot; luck check:</strong> Put <code>4,200</code> slips in a hat (<code>210</code> Buy Now, <code>3,990</code> Add to Cart) and pull <code>134</code> blindfolded. Getting <code>20</code> or more Buy Now slips by luck happens <code>7.89</code> times in a million (<code>fisher_exact</code>).</li><li><strong>Test your own excuse on the same phone:</strong> Comparing only iPhone users (<code>iOS Safari 14.93%</code> vs <code>iOS Chrome 4.29%</code>) rules out &quot;iPhone owners spend faster.&quot;</li><li><strong>Check the stopwatch per button:</strong> Separating endpoints catches Buy Now&#x27;s <code>1.94x</code> slowdown (<code>149ms</code> vs <code>77ms</code>) and doubled <code>&gt;500ms</code> slow requests (<code>106</code> vs <code>53</code>).</li><li><strong>Predict without peeking at the stopwatch:</strong> Pre-click features hit <code>0.5625</code> AUC; adding <code>request_time</code> fakes <code>0.8630</code> AUC by cheating with post-click speed.</li><li><strong>Live ON/OFF scoreboard (Thompson Sampling):</strong> When slow checkouts cost <code>lambda = 1.0</code> per second over <code>100ms</code>, hiding Buy Now on weak segments (<code>Windows | chrome</code>, <code>1.64%</code>) beats showing it everywhere (<code>12.14</code> vs <code>2.27</code>).</li><li><strong>Bounds for missing page views:</strong> Without total page-view counts, <code>4,200</code> clickers per arm cannot prove whether total conversion went up or down.</li></ol>
+<hr />
+<h2 id="3-python-pandas-regex-ml-and-javascript-cheat-sheet-from-zero">3. Python, Pandas, Regex, ML, and JavaScript Cheat Sheet (From Zero)</h2>
+<ul><li><strong><code>Path(&quot;data/file.log&quot;)</code>:</strong> Cross-platform path handling (works on Windows <code>\</code> and Linux <code>/</code>).</li><li><strong><code>@dataclass(frozen=True)</code> (<code>parser.py:29</code>):</strong> Read-only container class (<code>ExperimentDatasets</code>) holding our 4 tables cleanly.</li><li><strong><code>re.compile(r&quot;...&quot;)</code> (<code>parser.py:15</code>):</strong> Regex template: <code>^</code> start, <code>$</code> end, <code>\S+</code> non-spaces, <code>\d+</code> digits, <code>(?P&lt;name&gt;...)</code> named field, <code>(?: ...)?</code> optional block (for Control&#x27;s missing <code>cta=</code>).</li><li><strong><code>lambda s: ...</code>:</strong> Tiny one-line function, e.g. <code>lambda s: s.quantile(0.95)</code> computes the 95th percentile of column <code>s</code>.</li><li><strong><code>set(a) &amp; set(b)</code>:</strong> Items appearing in both sets (<code>0</code> visitors crossed between Control and Treatment).</li><li><strong><code>df.sort_values(&quot;timestamp&quot;).drop_duplicates([&quot;variant&quot;, &quot;visitor_id&quot;], keep=&quot;first&quot;)</code>:</strong> Keeps each visitor&#x27;s chronological first click.</li><li><strong><code>df.groupby(...).agg(...)</code> &amp; <code>pd.crosstab(...)</code>:</strong> Splits a table into buckets, summarizes each bucket, or builds 2D frequency grids.</li><li><strong><code>StratifiedKFold(n_splits=5)</code> + <code>Pipeline</code> + <code>ColumnTransformer</code>:</strong> Splits data into 5 equal <code>5%</code>-positive folds and guarantees <code>OneHotEncoder</code> + <code>StandardScaler</code> never peek at test folds.</li><li><strong><code>cross_val_predict(..., method=&quot;predict_proba&quot;)[:, 1]</code>:</strong> Runs 5-fold CV so every row gets an honest probability (<code>0.0</code> to <code>1.0</code>) for class <code>1</code> (<code>buy_now</code>) from a model that never trained on that row.</li><li><strong><code>nn.Module</code> + <code>zero_grad</code> / <code>loss.backward</code> / <code>step</code>:</strong> PyTorch training loop: clear old gradients -&gt; predict &amp; score error -&gt; compute weight derivatives -&gt; nudge weights.</li><li><strong>Browser JS (<code>dashboard.html</code>):</strong> <code>document.getElementById(&quot;lam-slider&quot;).addEventListener(&quot;input&quot;, updateBandit)</code> re-runs <code>updateBandit()</code> immediately whenever you drag a slider.</li></ul>
+<hr />
+<h2 id="4-simplified-project-map-folders-layers-and-the-4-data-tables">4. Simplified Project Map: Folders, Layers, and the 4 Data Tables</h2>
+<pre data-lang="text"><code>shopsphere-ab-forensics/
+|-- data/
+|   |-- control_add_to_cart_access.log             # 5,000 raw control click lines
+|   +-- treatment_add_to_cart_buy_now_access.log   # 5,000 raw treatment click lines
+|-- src/shopsphere_ab/
+|   |-- __init__.py                                # Exports DEFAULT_*_LOG and load_experiment_datasets
+|   |-- parser.py                                  # Layer 1: Log parsing, OS extraction, 1st-click dedup
+|   |-- analysis.py                                # Layer 2: All stats checks, ML + leakage check, missing views
+|   |-- bandits_and_nn.py                          # Layer 2: Simple PyTorch net, Thompson Sampling sweep, latency model
+|   +-- charts.py                                  # Layer 3: Renders dark-theme PNG charts into outputs/charts/
+|-- scripts/
+|   +-- build_simple_notebook.py                   # Generates notebooks/shopsphere_simple_submission.ipynb
+|-- notebooks/
+|   +-- shopsphere_simple_submission.ipynb         # Clean 6-cell standalone Colab/class submission notebook
+|-- outputs/
+|   |-- analysis_results.json                      # Saved outputs from analysis.py
+|   |-- gpu_training_results.json                  # Saved RTX 5070 7-model &amp; backprop benchmark (ChaosForce)
+|   |-- grokking_and_bandit_results.json           # Saved 1,200-epoch grokking test + bandit frontier (ChaosForce)
+|   |-- dashboard.html                             # Live interactive website (https://shopsphereforensics.vercel.app)
+|   +-- charts/01..06_*.png                        # All 6 PNG figures served by dashboard.html
+|-- tests/
+|   +-- test_analysis.py                           # Automated pytest suite verifying data, stats, NN, bandits, docs
+|-- docs/
+|   +-- FIRST_PRINCIPLES_GUIDE.md                  # This complete handbook
+|-- vercel.json                                    # Routes / -&gt; /outputs/dashboard.html and /charts/* -&gt; /outputs/charts/*
+|-- .vercelignore                                  # Keeps Vercel static deploys fast (uploads outputs/ only)
+|-- README.md                                      # GitHub front page
++-- LINKEDIN_POST.md                               # Ready-to-post summary</code></pre>
+<h3 id="the-4-tables-inside-experimentdatasets-parserpy29-37">The 4 Tables Inside <code>ExperimentDatasets</code> (<code>parser.py:29-37</code>)</h3>
+<div class="table-wrap"><table><thead><tr><th>Attribute</th><th>Rows</th><th>What It Is</th></tr></thead><tbody><tr><td><code>control_clicks</code></td><td><code>5,000</code></td><td>Every row from Control log, <code>cta</code> filled as <code>&quot;add_to_cart&quot;</code></td></tr><tr><td><code>treatment_clicks</code></td><td><code>5,000</code></td><td>Every row from Treatment log (<code>4,750</code> <code>add_to_cart</code>, <code>250</code> <code>buy_now</code>)</td></tr><tr><td><code>combined_clicks</code></td><td><code>10,000</code></td><td>Both logs stacked together (used for server speed checks)</td></tr><tr><td><code>treatment_visitors</code></td><td><code>4,200</code></td><td>First chronological click of each unique Treatment visitor (<code>134</code> Mobile Safari, <code>4,066</code> Other)</td></tr></tbody></table></div>
+<hr />
+<h2 id="5-every-file-explained-line-by-line">5. Every File Explained Line by Line</h2>
+<h3 id="51-srcshopsphereabparserpy">5.1 <code>src/shopsphere_ab/parser.py</code></h3>
+<p><strong>What it is for:</strong> Turns 10,000 raw text lines into clean tables once so every other module uses identical data.</p>
+<ul><li><strong><code>PROJECT_ROOT</code>, <code>DEFAULT_*_LOG</code> (<code>lines 10-12</code>):</strong> Uses <code>Path(__file__).resolve().parents[2]</code> to find the repo root on any OS.</li><li><strong><code>NGINX_LOG_PATTERN</code> (<code>lines 14-24</code>):</strong> Strict full-line regex with named groups and an optional <code>(?: cta=(?P&lt;cta&gt;[a-z_]+))?$</code> tail so Control (no <code>cta=</code>) and Treatment (<code>cta=...</code>) both parse with <code>0</code> unparsed rows.</li><li><strong><code>extract_operating_system</code> (<code>lines 39-52</code>):</strong> Checks <code>&quot;iPhone&quot;</code> / <code>&quot;iPad&quot;</code> -&gt; <code>&quot;iOS&quot;</code> and <code>&quot;Android&quot;</code> -&gt; <code>&quot;Android&quot;</code> <em>before</em> <code>&quot;Linux&quot;</code> because Android user agents include <code>&quot;Linux; Android&quot;</code>.</li><li><strong><code>read_nginx_log</code> (<code>lines 55-89</code>):</strong> Parses lines, converts <code>status</code>/<code>bytes</code>/<code>request_time</code>/<code>timestamp</code>, fills Control&#x27;s missing <code>cta</code> with <code>&quot;add_to_cart&quot;</code>, computes <code>ist_date</code>/<code>ist_hour</code>/<code>ist_dayofweek</code> in <code>Asia/Kolkata</code>, and adds boolean flags (<code>is_ipv6</code>, <code>is_http_success</code>, <code>is_buy_now</code>, <code>is_mobile_safari</code>).</li><li><strong><code>load_experiment_datasets</code> (<code>lines 92-119</code>):</strong> Loads both files, stacks into <code>combined_clicks</code>, sorts chronologically (<code>kind=&quot;mergesort&quot;</code>), runs <code>.drop_duplicates([&quot;variant&quot;, &quot;visitor_id&quot;], keep=&quot;first&quot;)</code>, slices <code>treatment_visitors</code>, and tags <code>&quot;Mobile Safari&quot;</code> vs <code>&quot;Other visitors&quot;</code>.</li></ul>
+<hr />
+<h3 id="52-srcshopsphereabanalysispy">5.2 <code>src/shopsphere_ab/analysis.py</code></h3>
+<p><strong>What it is for:</strong> All statistical, causal, speed, Bayesian, ML leakage, and missing-denominator checks in one clean ~225-line file.</p>
+<ol><li><strong><code>wilson_ci(successes, trials)</code> (<code>lines 31-39</code>):</strong></li><li class="sub-item"><strong>Why we need it:</strong> Normal error bars (<code>p +/- 1.96*SE</code>) collapse to <code>0% to 0%</code> when a small group has <code>0/5</code> clicks. Wilson pulls tiny counts slightly toward 50% so small-sample uncertainty stays realistic.</li><li><strong><code>check_baseline(datasets)</code> (<code>lines 42-69</code>):</strong></li><li class="sub-item">Checks <code>5,000</code> rows per arm, <code>4,200</code> unique visitors per arm, <code>0</code> crossover (<code>len(ctrl_ids &amp; treat_ids)</code>), <code>5.00%</code> overall Buy Now, <code>14.93%</code> Mobile Safari vs <code>4.67%</code> Other (<code>+10.25 pp</code>, <code>3.19x</code>), and runs <code>fisher_exact</code> (<code>OR = 3.579, p = 7.89e-6</code>).</li><li><strong><code>check_repeats_and_ios(datasets)</code> (<code>lines 72-112</code>):</strong></li><li class="sub-item"><strong>Repeat-click check (<code>lines 74-78</code>):</strong> Finds <code>736</code> repeat visitors in treatment and confirms <code>0</code> switched buttons (<code>unique_ctas &gt; 1</code> is <code>0</code>).</li><li class="sub-item"><strong>Same-phone iOS check (<code>lines 80-86</code>):</strong> Isolates <code>operating_system == &quot;iOS&quot;</code> and <code>device == &quot;mobile&quot;</code>. Compares <code>safari</code> (<code>14.93%</code>) vs <code>chrome</code> (<code>4.29%</code>) via <code>fisher_exact</code> (<code>OR = 3.918</code>, <code>p = 0.00335</code>), ruling out simple iPhone ownership bias.</li><li class="sub-item"><strong>Segment Wilson table (<code>lines 88-102</code>):</strong> Computes <code>rate_pct</code> and <code>wilson_ci</code> across every OS + device + browser cell.</li><li><strong><code>check_server_speed(datasets)</code> (<code>lines 115-137</code>):</strong></li><li class="sub-item">Splits <code>request_time</code> by <code>[&quot;variant&quot;, &quot;cta&quot;]</code>: Buy Now (<code>0.149s</code> median) is <strong><code>1.94x</code> slower</strong> than Treatment Add to Cart (<code>0.077s</code>), and <code>&gt;500ms</code> slow spikes doubled (<code>106</code> treatment vs <code>53</code> control). Uses <code>mannwhitneyu</code> (rank-based test immune to 4.7s outliers).</li><li><strong><code>check_bayesian_and_shrinkage(datasets)</code> (<code>lines 140-175</code>):</strong></li><li class="sub-item">Draws <code>100,000</code> Beta samples (<code>P(Safari &gt; Other) = 0.99999</code>, <code>95%</code> credible lift <code>[5.16, 17.25]</code> pp).</li><li class="sub-item">Blends every <code>(device, browser)</code> group with <code>40</code> pseudo-visitors at the global <code>5%</code> rate so tiny noisy cells (<code>desktop | safari</code>, <code>0/5</code>) shrink toward <code>~4.4%</code> while big cells (<code>mobile | chrome</code>, <code>n=2,961</code>) barely move.</li><li><strong><code>check_models_and_leakage(datasets)</code> (<code>lines 178-218</code>):</strong></li><li class="sub-item">Benchmarks 5-fold CV <code>LogisticRegression</code> (<code>0.5625</code> AUC) vs <code>XGBClassifier</code> (<code>0.5457</code> AUC) on strictly pre-click fields (<code>device</code>, <code>browser</code>, <code>operating_system</code>, <code>protocol</code>, <code>ist_hour</code>, <code>ist_dayofweek</code>, <code>is_ipv6</code>).</li><li class="sub-item">Shows <code>LinearRegression</code> (OLS) produces <code>57</code> invalid negative probability predictions (<code>&lt; 0</code>).</li><li class="sub-item">Shows adding post-click <code>request_time</code> fakes <code>0.8630</code> AUC (<strong>target leakage</strong>).</li><li><strong><code>check_missing_page_views()</code> &amp; <code>run_all_checks()</code> (<code>lines 221-251</code>):</strong></li><li class="sub-item">Computes the <code>5 x 5</code> unknown page-view CTR matrix (<code>-11.6 pp</code> to <code>+11.6 pp</code>) and saves everything to <code>outputs/analysis_results.json</code>.</li></ol>
+<hr />
+<h3 id="53-srcshopsphereabbanditsandnnpy">5.3 <code>src/shopsphere_ab/bandits_and_nn.py</code></h3>
+<p><strong>What it is for:</strong> Minimal, clean PyTorch neural net, Thompson Sampling bandit sweep, and latency regression (<code>~120</code> lines total).</p>
+<ol><li><strong><code>build_pre_click_features(df)</code> (<code>lines 24-37</code>):</strong> Extracts <code>device</code>, <code>browser</code>, <code>operating_system</code>, <code>protocol</code>, <code>os_x_browser</code>, cyclical clock (<code>hour_sin</code>, <code>hour_cos</code> so <code>23:00</code> sits next to <code>00:00</code>), <code>is_weekend</code>, <code>is_ipv6</code>.</li><li><strong><code>train_simple_nn(treatment_visitors, epochs=80)</code> (<code>lines 40-71</code>):</strong> Runs a 2-layer PyTorch net (<code>Linear(D -&gt; 32) -&gt; SiLU -&gt; Dropout(0.25) -&gt; Linear(32 -&gt; 1)</code>) across 5 CV folds with <code>AdamW(lr=5e-3)</code>, <code>BCEWithLogitsLoss</code>, <code>loss.backward()</code>, and <code>clip_grad_norm_(..., 1.0)</code>.</li><li><strong><code>run_bandit_sweep(treatment_visitors)</code> (<code>lines 74-96</code>):</strong> Sweeps <code>lambda_penalty</code> across <code>[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]</code> using <code>reward = buy_now - lambda * max(0, rt - 0.10)</code>. At <code>lambda = 1.0</code>, Thompson Sampling (<code>12.14</code>) beats Static 100% (<code>2.27</code>).</li><li><strong><code>predict_server_latency(combined_clicks)</code> (<code>lines 99-128</code>):</strong> Predicts <code>log1p(request_time)</code> across <code>10,000</code> requests using <code>Ridge</code> vs <code>XGBRegressor</code>.</li></ol>
+<hr />
+<h3 id="54-srcshopsphereabchartspy-and-saved-outputs">5.4 <code>src/shopsphere_ab/charts.py</code> and Saved Outputs</h3>
+<ul><li><code>src/shopsphere_ab/charts.py</code> regenerates the 3 core analysis figures (<code>01_causal_within_ios_and_eb_shrinkage.png</code>, <code>02_sre_endpoint_latency_forensics.png</code>, <code>04_ml_benchmark_leakage_and_denominator_bounds.png</code>) directly from <code>analysis.py</code>.</li><li><code>outputs/</code> also retains the verified ChaosForce RTX 5070 artifacts (<code>outputs/gpu_training_results.json</code>, <code>outputs/grokking_and_bandit_results.json</code>, <code>03_bayesian_posterior_and_sequential_peeking.png</code>, <code>05_gpu_training_results.png</code>, <code>06_grokking_and_bandit_frontier.png</code>) served by the live Vercel dashboard.</li></ul>
+<hr />
+<h3 id="55-outputsdashboardhtml-and-verceljson-live-website">5.5 <code>outputs/dashboard.html</code> and <code>vercel.json</code> (Live Website)</h3>
+<p>Hosted live at <strong>https://shopsphereforensics.vercel.app</strong>:</p>
+<ul><li><strong><code>vercel.json</code>:</strong> Rewrites <code>/</code> -&gt; <code>/outputs/dashboard.html</code> and <code>/charts/(.*)</code> -&gt; <code>/outputs/charts/$1</code>.</li><li><strong><code>.vercelignore</code>:</strong> Excludes <code>data/</code>, <code>src/</code>, <code>docs/</code>, <code>tests/</code>, <code>notebooks/</code> so Vercel deploys only the static site and PNGs.</li><li><strong><code>outputs/dashboard.html</code>:</strong></li><li class="sub-item">Top <strong>&quot;Purpose, Findings &amp; How This Helps&quot;</strong> 3-card summary + 4 KPI cards.</li><li class="sub-item"><strong>JavaScript <code>updateBandit()</code> (<code>lines 221-238</code>):</strong> Uses <code>segments</code> (<code>extraLat: 0.049</code> = Buy Now <code>0.149s</code> median minus <code>0.100s</code> threshold) and <code>frontier</code> table to flip weak groups like <code>Windows | chrome</code> between <code>SHOW BUY NOW</code> and <code>HIDE BUY NOW</code> as you drag <code>lam-slider</code>.</li><li class="sub-item"><strong>JavaScript <code>updateCTR()</code> (<code>lines 240-253</code>):</strong> Computes <code>(4200 / views) * 100</code> for Control and Treatment page-view sliders.</li><li class="sub-item"><strong>Gallery:</strong> Displays all 6 PNG charts.</li></ul>
+<hr />
+<h3 id="56-scriptsbuildsimplenotebookpy-and-notebooksshopspheresimplesubmissionipynb">5.6 <code>scripts/build_simple_notebook.py</code> and <code>notebooks/shopsphere_simple_submission.ipynb</code></h3>
+<p>Standalone 6-cell Google Colab / Jupyter notebook (requires zero <code>src/</code> imports):</p>
+<ol><li><strong>Cell 1:</strong> Parses logs, extracts <code>os</code>, deduplicates to 1st click (<code>4,200</code> per arm, <code>0</code> crossover).</li><li><strong>Cell 2:</strong> Prints Mobile Safari (<code>14.93%</code>) vs Other (<code>4.67%</code>), runs <code>fisher_exact</code> (<code>OR = 3.579, p = 7.89e-6</code>), and draws zero-based bar chart (<code>ylim(0, 18)</code>).</li><li><strong>Cell 3:</strong> Same-phone iPhone check (<code>14.93%</code> vs <code>4.29%</code>, <code>p = 0.0033</code>) + per-button latency (<code>0.149s</code> vs <code>0.077s</code>).</li><li><strong>Cell 4:</strong> <code>LogisticRegression</code> (<code>0.5718</code>) vs <code>XGBClassifier</code> (<code>0.5647</code>) + <code>request_time</code> leakage demo (<code>0.8436</code>).</li><li><strong>Cell 5:</strong> 15-line Thompson Sampling loop at <code>lambda = 1.0</code> (<code>12.14</code> vs <code>2.27</code>).</li><li><strong>Cell 6:</strong> Plain-English answers to all 8 prof questions.</li></ol>
+<hr />
+<h3 id="57-teststestanalysispy">5.7 <code>tests/test_analysis.py</code></h3>
+<p>Runs 3 clean <code>pytest</code> tests verifying:</p>
+<ol><li>Log integrity (<code>0</code> unparsed, <code>4,200</code> visitors/arm, <code>0</code> crossover, Fisher <code>OR ~ 3.579</code>, <code>p &lt; 1e-5</code>).</li><li><code>736</code> repeaters with <code>0</code> CTA switches, <code>14.93%</code> vs <code>4.29%</code> iOS split, <code>1.94x</code> latency ratio, <code>106</code> vs <code>53</code> slow spikes, Bayesian <code>P &gt; 0.999</code>, LogReg &gt; <code>0.54</code>, leaked XGBoost &gt; <code>0.84</code>, OLS negatives &gt; <code>0</code>.</li><li>PyTorch <code>train_simple_nn</code> (<code>0.50 &lt;= AUC &lt;= 0.75</code>), Thompson Sampling beating Static 100% at <code>lambda = 1.0</code>, and zero Unicode em/en dashes in all <code>.md</code> docs.</li></ol>
+<hr />
+<h2 id="6-step-by-step-setup-and-run-guide-windows-linux-google-colab">6. Step-by-Step Setup and Run Guide (Windows, Linux, Google Colab)</h2>
+<h3 id="windows-powershell">Windows PowerShell</h3>
+<pre data-lang="powershell"><code>cd E:\shopsphere-ab-forensics
+$env:PYTHONPATH=&quot;E:\shopsphere-ab-forensics\src&quot;
+E:\Python312\python.exe -m shopsphere_ab.analysis
+E:\Python312\python.exe -m shopsphere_ab.bandits_and_nn
+E:\Python312\python.exe -m shopsphere_ab.charts
+E:\Python312\python.exe -m pytest tests/ -v
+Start-Process outputs\dashboard.html</code></pre>
+<h3 id="linux-macos">Linux / macOS</h3>
+<pre data-lang="bash"><code>cd /mnt/e/shopsphere-ab-forensics
+export PYTHONPATH=src
+python3 -m shopsphere_ab.analysis
+python3 -m shopsphere_ab.charts
+python3 -m pytest tests/ -v</code></pre>
+<h3 id="google-colab">Google Colab</h3>
+<p>Upload <code>notebooks/shopsphere_simple_submission.ipynb</code> to <code>https://colab.research.google.com</code>, click <strong>Runtime -&gt; Run all</strong>, and upload both <code>data/*.log</code> files when Cell 1 prompts.</p>
+<hr />
+<h2 id="7-cookbook-how-to-edit-code-and-add-new-features-yourself">7. Cookbook: How to Edit Code and Add New Features Yourself</h2>
+<ol><li><strong>Extract a new raw log column (example: <code>is_http3</code>):</strong></li></ol>
+<p>Add <code>clicks[&quot;is_http3&quot;] = clicks[&quot;protocol&quot;] == &quot;HTTP/3.0&quot;</code> inside <code>read_nginx_log</code> in <code>src/shopsphere_ab/parser.py</code>. Every check in <code>analysis.py</code> and <code>bandits_and_nn.py</code> gets it automatically.</p>
+<ol start="2"><li><strong>Add a new check function to <code>analysis.py</code>:</strong></li></ol>
+<p>Write <code>def check_http3(datasets: ExperimentDatasets) -&gt; dict[str, Any]: ...</code>, call it inside <code>run_all_checks()</code>, and assert on it in <code>tests/test_analysis.py</code>.</p>
+<ol start="3"><li><strong>Add a pre-click ML feature without cheating:</strong></li></ol>
+<p>Add it inside <code>build_pre_click_features()</code> in <code>src/shopsphere_ab/bandits_and_nn.py</code>. Never add <code>request_time</code>, <code>status</code>, <code>bytes</code>, or <code>request_id</code> when predicting <code>buy_now</code>.</p>
+<ol start="4"><li><strong>Change the bandit reward rule:</strong></li></ol>
+<p>Edit <code>rewards = buy_now - lam * extra_lat</code> in <code>src/shopsphere_ab/bandits_and_nn.py</code>.</p>
+<ol start="5"><li><strong>Update the live Vercel dashboard:</strong></li></ol>
+<p>Edit <code>outputs/dashboard.html</code>, then <code>git add outputs/dashboard.html &amp;&amp; git commit -m &quot;...&quot; &amp;&amp; git push</code>. Vercel redeploys <code>https://shopsphereforensics.vercel.app</code> automatically on every push to <code>master</code>.</p>
+<ol start="6"><li><strong>Rebuild and smoke-test the submission notebook:</strong></li></ol>
+<pre data-lang="powershell"><code>   E:\Python312\python.exe scripts\build_simple_notebook.py
+   Set-Location notebooks
+   E:\Python312\python.exe -c &quot;import matplotlib; matplotlib.use(&#x27;Agg&#x27;); import nbformat; nb=nbformat.read(&#x27;shopsphere_simple_submission.ipynb&#x27;, as_version=4); ns={}; [exec(c.source, ns) for c in nb.cells if c.cell_type==&#x27;code&#x27;]&quot;</code></pre>
+<hr />
+<h2 id="8-professor-qa-bank-all-8-rubric-questions-10-tough-follow-ups">8. Professor Q&amp;A Bank (All 8 Rubric Questions + 10 Tough Follow-Ups)</h2>
+<h3 id="the-8-official-rubric-questions-page-11-of-assignment-guide">The 8 Official Rubric Questions (Page 11 of Assignment Guide)</h3>
+<ol><li><strong>What does one row represent?</strong> One HTTP <code>POST</code> click request (Add to Cart or Buy Now), not a unique visitor and not a page view.</li><li><strong>Why 5,000 clicks but 4,200 visitors?</strong> <code>736</code> treatment visitors clicked 2 to 4 times (<code>800</code> extra clicks).</li><li><strong>Why keep only the first CTA click?</strong> Users were split by <code>visitor_id</code>, so keeping 1 click per visitor prevents repeat clickers from distorting counts or breaking independence in Fisher&#x27;s exact test.</li><li><strong>Overall Buy Now percentage in treatment:</strong> <code>210 / 4,200</code> = <strong><code>5.00%</code></strong>.</li><li><strong>Mobile Safari vs other visitors:</strong> <strong><code>14.93%</code></strong> (<code>20/134</code>) vs <strong><code>4.67%</code></strong> (<code>190/4,066</code>) -&gt; <code>+10.25 pp</code>, <code>3.19x</code>. Most Mobile Safari users (<code>85.07%</code>) still clicked Add to Cart.</li><li><strong>What does <code>p &lt; 0.05</code> suggest?</strong> Fisher <code>p = 7.89e-6</code> means seeing a difference this large by random sampling luck alone happens <code>&lt; 8</code> times in a million. It does not prove causation or business profit.</li><li><strong>Why does this not prove Safari caused it?</strong> Visitors were randomized to page version, not browser. Self-selected Safari users may differ in Apple Pay setup or buying habits.</li><li><strong>Extra data needed for product-page conversion:</strong> Page-view exposure logs (including non-clickers) plus completed purchase records linked by <code>visitor_id</code>.</li></ol>
+<h3 id="10-tough-follow-up-questions-zero-jargon-exact-words-to-present">10 Tough Follow-Up Questions (Zero Jargon + Exact Words to Present)</h3>
+<p>Each answer below explains <strong>What it is</strong>, <strong>Why we need it</strong>, and <strong>Exact words to say out loud</strong> if the professor asks.</p>
+<ol><li><strong>Why not just &quot;rich iPhone owners&quot;?</strong></li><li class="sub-item"><strong>What/Why:</strong> Critics could say iPhone buyers just click Buy Now more than Android buyers, regardless of browser. So we checked <em>only</em> iPhone users (<code>iOS</code>). Inside iPhones, Safari clicked Buy Now <strong><code>14.93%</code></strong> (<code>20/134</code>) vs Chrome <strong><code>4.29%</code></strong> (<code>6/140</code>), <code>p = 0.00335</code>.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;To rule out &#x27;iPhone users just spend faster,&#x27; we compared Safari vs Chrome on the exact same iPhone hardware. Safari was still 3.5x higher (14.93% vs 4.29%), so the difference sits inside the browser experience, not the phone.&quot;</em></li><li><strong>How did you catch the server slowdown?</strong></li><li class="sub-item"><strong>What/Why:</strong> Looking at overall speed hid the problem (<code>0.080s</code> vs <code>0.075s</code>) because <code>95%</code> of clicks still hit <code>Add to Cart</code>. When we split the stopwatch by button, <code>/api/v1/checkout/buy-now</code> took <strong><code>149ms</code> median (<code>1.94x</code> slower than <code>77ms</code>)</strong>, and requests slower than half a second (<code>&gt; 0.5s</code>) doubled (<code>106</code> vs <code>53</code>). We used <strong>Mann-Whitney U</strong> (lining speeds up from fastest to slowest instead of averaging) so one <code>4.7s</code> glitch does not distort the test.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;Overall latency looked fine because 95% of clicks were still Add to Cart. Once we split latency by endpoint, Buy Now was 1.94x slower at the median and slow &gt;500ms spikes doubled from 53 to 106.&quot;</em></li><li><strong>Did repeat clickers ever switch buttons?</strong></li><li class="sub-item"><strong>What/Why:</strong> <code>736</code> visitors clicked 2 to 4 times (<code>800</code> extra clicks). We checked whether anyone clicked <code>Add to Cart</code> first and then changed their mind to <code>Buy Now</code>. <strong><code>0</code> out of <code>736</code> switched</strong>. So keeping each person&#x27;s first click (<code>keep=&#x27;first&#x27;</code>) or last click (<code>keep=&#x27;last&#x27;</code>) gives the exact same rates.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;736 visitors clicked more than once, and zero of them ever switched buttons. Deduplicating to one click per visitor prevents double-counting without changing the rates.&quot;</em></li><li><strong>Why Wilson CIs (<code>wilson_ci</code>) instead of normal error bars?</strong></li><li class="sub-item"><strong>What it is:</strong> Think of Desktop Safari, which only had <code>5</code> visitors and <code>0</code> Buy Now clicks (<code>0/5 = 0%</code>). Does <code>0/5</code> prove <code>0%</code> of Desktop Safari users on earth would ever buy? No, you only asked 5 people!</li><li class="sub-item"><strong>Why standard textbook error bars break:</strong> The basic formula computes <code>p * (1 - p)</code>. When <code>p = 0</code>, <code>0 * 1 = 0</code>, so it reports <strong><code>0.0% to 0.0%</code></strong> - pretending 5 people gave you 100% certainty. Wilson adds a tiny mathematical buffer (like adding ~2 imaginary yeses and ~2 imaginary nos), stretching <code>0/5</code> to an honest <strong><code>0% to 43%</code></strong> uncertainty range while leaving huge groups (<code>n = 2,961</code>) practically untouched.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;When a small group has 0 clicks out of 5 visitors, standard error bars collapse to 0% to 0% and fake 100% certainty. Wilson intervals keep small groups honest by widening the uncertainty range (<code>0% to 43%</code>) instead of trusting 5 rows.&quot;</em></li><li><strong>Why did Logistic Regression (<code>0.5625</code>) beat XGBoost (<code>0.5457</code>)?</strong></li><li class="sub-item"><strong>What the score (<code>ROC-AUC</code>) means:</strong> Imagine picking 1 <code>Buy Now</code> shopper and 1 <code>Add to Cart</code> shopper at random. How often does the model score the <code>Buy Now</code> shopper higher? <code>0.50</code> = pure coin flip; <code>1.00</code> = psychic perfection. Both models scored <strong><code>0.55-0.56</code></strong> (barely better than flipping a coin), proving logs alone lack intent data like cart value or user history.</li><li class="sub-item"><strong>How the two models think differently:</strong></li><li class="sub-item"><strong>Logistic Regression (simple scorecard):</strong> Starts at a baseline and adds simple points (<code>+ points for Safari</code>, <code>- points for Windows Chrome</code>). Every single one of the <code>4,200</code> rows helps tune those few simple weights cleanly.</li><li class="sub-item"><strong>XGBoost (nested flowchart):</strong> Asks chained IF-questions (<code>IF mobile -&gt; IF Safari -&gt; IF iOS -&gt; IF evening -&gt; IF IPv6</code>). With only <code>210</code> total <code>Buy Now</code> clicks in the whole file, chopping <code>210</code> people into tiny flowchart sub-boxes just memorizes random luck instead of general patterns.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;Using only pre-click fields, both models barely beat a coin flip (~0.56 AUC), showing web logs don&#x27;t capture shopping intent. Simple Logistic Regression beat XGBoost (<code>0.5625</code> vs <code>0.5457</code>) because a simple weighted scorecard generalizes better when you only have 210 positive clicks, whereas tree splits overfit tiny buckets.&quot;</em></li><li><strong>Why not standard Linear Regression (<code>LinearRegression</code> / OLS)?</strong></li><li class="sub-item"><strong>What/Why:</strong> Standard straight-line regression tries to fit a flat line that shoots past <code>0%</code> and <code>100%</code>. On low-click segments, it predicted <strong><code>57</code> impossible negative probabilities</strong> (e.g., <code>-3%</code> chance of clicking). Logistic Regression wraps the score in an S-curve so every prediction stays strictly between <code>0%</code> and <code>100%</code>.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;Linear Regression predicted 57 negative click probabilities, which makes no sense. Logistic Regression keeps every prediction inside 0% to 100%.&quot;</em></li><li><strong>How could someone fake an <code>0.86</code> AUC model?</strong></li><li class="sub-item"><strong>What/Why (Target Leakage):</strong> If you accidentally leave <code>request_time</code> (server speed) in the model&#x27;s inputs, XGBoost jumps from <code>0.5457</code> to <strong><code>0.8630</code> AUC</strong>. Not because it learned who wants Buy Now, but because **Buy Now hits a <code>1.94x</code> slower endpoint <em>after</em> the click**! It is like predicting whether someone ordered pizza by timing how long the kitchen took to bake it.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;If you include server <code>request_time</code>, XGBoost jumps to <code>0.86</code> AUC - not from predicting customer intent, but by peeking at the slower Buy Now server endpoint after the click already happened.&quot;</em></li><li><strong>Why does &quot;Grokking&quot; fail on human click data?</strong></li><li class="sub-item"><strong>What/Why:</strong> Grokking happens on math puzzles where an exact hidden formula exists: if you train a neural network long enough with strong weight penalties, it stops memorizing and discovers the hidden rule. On <code>1,200</code> training rounds (RTX 5070), our neural net memorized training clicks up to <strong><code>0.9993</code> AUC</strong>, while unseen validation clicks stayed dead flat at <strong><code>0.4805</code> AUC</strong> (random noise). Human clicks do not follow a secret deterministic math formula.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;Grokking only works when data hides an exact mathematical formula. On real human clicks, training longer memorized the training set to 0.999 AUC while unseen visitors stayed at 0.48 AUC.&quot;</em></li><li><strong>When do Bandits (<code>Thompson Sampling</code>) beat a fixed A/B rollout?</strong></li><li class="sub-item"><strong>What/Why:</strong> Think of each device-browser segment having a live ON/OFF scoreboard for <code>Buy Now</code>. Every time a slow Buy Now checkout hurts site speed (penalty <code>lambda &gt;= 0.5</code> per second over <code>100ms</code>), Thompson Sampling quickly notices weak groups like <code>Windows | chrome</code> (<code>1.64%</code> uptake) cost more latency than they earn in clicks, so it stops showing Buy Now there while keeping it ON for <code>Mobile | safari</code> (<code>14.93%</code>). At <code>lambda = 1.0</code>, net utility rises <code>5.3x</code> (<strong><code>12.14</code> vs <code>2.27</code></strong>).</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;If slow checkouts carry zero cost, show Buy Now to everyone. Once checkout latency matters (<code>lambda &gt;= 0.5</code>), Thompson Sampling hides Buy Now on low-uptake Windows Chrome traffic and preserves it for Mobile Safari, raising net utility 5.3x at <code>lambda = 1.0</code>.&quot;</em></li><li><strong>What is the final decision?</strong></li><li class="sub-item"><strong>What/Why:</strong> Do <strong>not</strong> blindly roll out globally on click-only logs (<code>4,200</code> clickers per arm without total page views cannot prove conversion lift). First fix Buy Now backend speed (<code>149ms</code> -&gt; <code>~77ms</code>), then log page-view impressions and completed purchases, and re-run cleanly.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;Fix Buy Now backend latency first (<code>149ms</code> down to <code>~77ms</code>), add page-view and completed-order logging so we know the real denominator, and then re-test.&quot;</em></li></ol>
+<hr />
+<h2 id="9-live-hackathon-demo-playbook-and-common-mistakes">9. Live Hackathon Demo Playbook and Common Mistakes</h2>
+<h3 id="30-second-pre-flight">30-Second Pre-Flight</h3>
+<p>Open: (1) <code>https://shopsphereforensics.vercel.app</code> (or local <code>outputs/dashboard.html</code>), (2) <code>notebooks/shopsphere_simple_submission.ipynb</code>, (3) PowerShell at <code>E:\shopsphere-ab-forensics</code> with <code>$env:PYTHONPATH=&quot;E:\shopsphere-ab-forensics\src&quot;</code>.</p>
+<h3 id="5-minute-live-demo-script">5-Minute Live Demo Script</h3>
+<ul><li><strong>0:00-0:45 (Raw Logs):</strong> <code>Get-Content data\control_add_to_cart_access.log -TotalCount 2</code> and <code>Get-Content data\treatment_add_to_cart_buy_now_access.log -TotalCount 2</code>. Point out missing <code>cta=</code> in Control, <code>rt=</code>, <code>visitor_id=</code>.</li><li><strong>0:45-1:45 (Run Analysis + Tests Live):</strong> Run <code>E:\Python312\python.exe -m shopsphere_ab.analysis</code> and <code>E:\Python312\python.exe -m pytest tests/ -v</code>.</li><li><strong>1:45-3:00 (Run 6-Cell Notebook):</strong> Click <strong>Run All</strong> on <code>shopsphere_simple_submission.ipynb</code> (~3s).</li><li><strong>3:00-4:15 (Live Vercel Dashboard Sliders):</strong> On <code>https://shopsphereforensics.vercel.app</code>, drag <code>lambda</code> to <code>1.5</code> (turns <code>Windows | chrome</code> red <code>HIDE BUY NOW</code>) and drag Page Views to <code>40k</code> vs <code>50k</code> (<code>-2.10 pp</code> lift).</li><li><strong>4:15-5:00 (Decision):</strong> Fix Buy Now endpoint speed -&gt; log page views &amp; orders -&gt; run exposure-tracked re-test.</li></ul>
+<h3 id="5-on-the-spot-challenge-tweaks">5 On-the-Spot Challenge Tweaks</h3>
+<ol><li><strong>Keep LAST click:</strong> Change <code>keep=&#x27;first&#x27;</code> to <code>keep=&#x27;last&#x27;</code> in Cell 1 -&gt; rates stay <code>14.93%</code> vs <code>4.67%</code>.</li><li><strong>Full OS x Browser table:</strong> <code>print(tv.groupby([&quot;os&quot;, &quot;device&quot;, &quot;browser&quot;])[&quot;buy_now&quot;].agg([&quot;count&quot;, &quot;sum&quot;, lambda s: round(s.mean()*100, 2)]))</code>.</li><li><strong>HTTP status error rates by button:</strong> <code>print(pd.crosstab([clicks[&quot;variant&quot;], clicks[&quot;cta&quot;]], clicks[&quot;status&quot;]))</code>.</li><li><strong>Live 10,000-hat permutation loop:</strong></li></ol>
+<pre data-lang="python"><code>   rng = np.random.default_rng(42)
+   hat = np.array([1] * 210 + [0] * 3990)
+   hits = sum(rng.choice(hat, size=134, replace=False).sum() &gt;= 20 for _ in range(10_000))
+   print(f&quot;Lucky 20+ out of 10,000 draws: {hits}&quot;)</code></pre>
+<ol start="5"><li><strong>Re-run PyTorch + Thompson Sampling sweep live:</strong> <code>E:\Python312\python.exe -m shopsphere_ab.bandits_and_nn</code>.</li></ol>
+<h3 id="6-common-mistakes">6 Common Mistakes</h3>
+<ol><li>Forgetting <code>sort_values(&quot;timestamp&quot;)</code> before <code>drop_duplicates(..., keep=&quot;first&quot;)</code>.</li><li>Fitting <code>OneHotEncoder</code>/<code>StandardScaler</code> outside CV folds.</li><li>Putting <code>request_time</code>, <code>status</code>, or <code>bytes</code> into Buy Now prediction (<code>0.86</code> leaked AUC).</li><li>Using accuracy on a 5% positive class (<code>95%</code> accuracy from guessing all zeros).</li><li>Trusting <code>0/5 = 0%</code> rates without Wilson CIs or shrinkage.</li><li>Forgetting <code>$env:PYTHONPATH=&quot;E:\shopsphere-ab-forensics\src&quot;</code>.</li></ol>
+        <!-- GUIDE_HTML_END -->
+      </article>
+    </div>
+  </div>
 
   <script>
     const frontier = {
@@ -252,11 +598,139 @@
       el.style.color = diff >= 0 ? "var(--emerald)" : "var(--rose)";
     }
 
+    function switchTab(target, updateHash) {
+      const isGuide = target === "guide";
+      document.getElementById("panel-dash").hidden = isGuide;
+      document.getElementById("panel-guide").hidden = !isGuide;
+      document.getElementById("tab-btn-dash").classList.toggle("active", !isGuide);
+      document.getElementById("tab-btn-guide").classList.toggle("active", isGuide);
+      document.getElementById("tab-btn-dash").setAttribute("aria-selected", String(!isGuide));
+      document.getElementById("tab-btn-guide").setAttribute("aria-selected", String(isGuide));
+      if (updateHash) {
+        history.replaceState(null, "", isGuide ? "#guide" : "#dashboard");
+      }
+    }
+
+    function initHandbook() {
+      const article = document.getElementById("guide-article");
+      const tocNav = document.getElementById("guide-toc-nav");
+      const headings = article.querySelectorAll("h2, h3");
+      tocNav.innerHTML = "";
+      headings.forEach(h => {
+        if (!h.id) return;
+        const link = document.createElement("a");
+        link.href = "#" + h.id;
+        link.textContent = h.textContent;
+        if (h.tagName === "H3") link.className = "toc-sub";
+        link.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          switchTab("guide", false);
+          history.replaceState(null, "", "#" + h.id);
+          h.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        tocNav.appendChild(link);
+      });
+
+      article.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener("click", (ev) => {
+          const targetId = a.getAttribute("href").slice(1);
+          const dest = document.getElementById(targetId);
+          if (dest) {
+            ev.preventDefault();
+            switchTab("guide", false);
+            history.replaceState(null, "", "#" + targetId);
+            dest.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+      article.querySelectorAll("pre").forEach(pre => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", async () => {
+          const codeEl = pre.querySelector("code");
+          if (!codeEl) return;
+          try {
+            await navigator.clipboard.writeText(codeEl.textContent);
+            btn.textContent = "Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+          } catch (_) {
+            btn.textContent = "Select text";
+          }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    function filterHandbook() {
+      const query = document.getElementById("guide-search").value.trim().toLowerCase();
+      const article = document.getElementById("guide-article");
+      const children = Array.from(article.children);
+      const countEl = document.getElementById("guide-search-count");
+      if (!query) {
+        children.forEach(el => el.classList.remove("guide-match-hide"));
+        countEl.textContent = "";
+        return;
+      }
+      let matches = 0;
+      let currentHeading = null;
+      let headingHasMatch = false;
+      children.forEach(el => {
+        if (el.tagName === "H2") {
+          if (currentHeading && !headingHasMatch && !currentHeading.textContent.toLowerCase().includes(query)) {
+            currentHeading.classList.add("guide-match-hide");
+          }
+          currentHeading = el;
+          headingHasMatch = el.textContent.toLowerCase().includes(query);
+          el.classList.remove("guide-match-hide");
+          if (headingHasMatch) matches += 1;
+          return;
+        }
+        if (el.tagName === "H1" || el.tagName === "HR") {
+          el.classList.toggle("guide-match-hide", el.tagName === "HR");
+          return;
+        }
+        const hit = el.textContent.toLowerCase().includes(query);
+        el.classList.toggle("guide-match-hide", !hit);
+        if (hit) {
+          matches += 1;
+          headingHasMatch = true;
+          if (currentHeading) currentHeading.classList.remove("guide-match-hide");
+        }
+      });
+      if (currentHeading && !headingHasMatch && !currentHeading.textContent.toLowerCase().includes(query)) {
+        currentHeading.classList.add("guide-match-hide");
+      }
+      countEl.textContent = matches ? `${matches} matching block${matches === 1 ? "" : "s"}` : "No matches";
+    }
+
     document.getElementById("lam-slider").addEventListener("input", updateBandit);
     document.getElementById("ctrl-views").addEventListener("input", updateCTR);
     document.getElementById("treat-views").addEventListener("input", updateCTR);
+    document.getElementById("tab-btn-dash").addEventListener("click", () => switchTab("dash", true));
+    document.getElementById("tab-btn-guide").addEventListener("click", () => switchTab("guide", true));
+    document.getElementById("guide-back-btn").addEventListener("click", () => { switchTab("dash", true); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    document.getElementById("guide-print-btn").addEventListener("click", () => window.print());
+    document.getElementById("guide-search").addEventListener("input", filterHandbook);
+    document.getElementById("guide-clear-btn").addEventListener("click", () => {
+      document.getElementById("guide-search").value = "";
+      filterHandbook();
+    });
+
     updateBandit();
     updateCTR();
+    initHandbook();
+
+    const initialHash = location.hash.slice(1);
+    if (initialHash === "guide" || (initialHash && document.getElementById("guide-article").querySelector("#" + CSS.escape(initialHash)))) {
+      switchTab("guide", false);
+      const anchor = document.getElementById(initialHash);
+      if (anchor && initialHash !== "guide") {
+        setTimeout(() => anchor.scrollIntoView({ behavior: "auto", block: "start" }), 40);
+      }
+    }
   </script>
 </body>
 </html>
