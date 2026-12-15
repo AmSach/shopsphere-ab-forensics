@@ -196,7 +196,7 @@ def _format_inline(raw_text: str) -> str:
         lambda m: f'<a href="{m.group(2)}" class="guide-link">{m.group(1)}</a>',
         escaped,
     )
-    escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
+    escaped = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escaped)
     escaped = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", escaped)
     for idx, code_html in enumerate(code_tokens):
         escaped = escaped.replace(f"@@CODE{idx}@@", code_html)
