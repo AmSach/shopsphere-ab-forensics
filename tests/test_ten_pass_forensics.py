@@ -96,10 +96,13 @@ def test_grokking_frontier_dashboard_and_linkedin_artifacts() -> None:
     assert len(gb["bandit_cost_frontier"]["frontier"]) == 7
 
     dash_path = Path(PROJECT_ROOT) / "outputs" / "dashboard.html"
+    vercel_path = Path(PROJECT_ROOT) / "vercel.json"
     post_path = Path(PROJECT_ROOT) / "LINKEDIN_POST.md"
     readme_path = Path(PROJECT_ROOT) / "README.md"
     guide_path = Path(PROJECT_ROOT) / "docs" / "FIRST_PRINCIPLES_GUIDE.md"
     assert dash_path.exists()
+    assert vercel_path.exists()
+    assert json.loads(vercel_path.read_text(encoding="utf-8"))["rewrites"][0]["destination"] == "/outputs/dashboard.html"
     assert post_path.exists()
     assert guide_path.exists()
     for doc in [post_path, readme_path, guide_path]:
