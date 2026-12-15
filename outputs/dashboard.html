@@ -89,6 +89,26 @@
     <p class="subtitle">10,000 Nginx click requests, same-phone iOS comparison, server latency audit, and GPU-trained bandits.</p>
   </header>
 
+  <section style="margin-bottom: 28px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+      <div class="card">
+        <div class="kpi-label" style="color: var(--sky);">1. Purpose of This Research</div>
+        <h2 style="margin-top: 6px;">Should ShopSphere Add a Buy Now Button?</h2>
+        <p class="kpi-note">ShopSphere tested adding an orange <strong>Buy Now</strong> button below <strong>Add to Cart</strong> on the Rs 4,499 BrewCraft Kettle page. Using 10,000 raw Nginx click logs (5,000 per page), we checked which visitors choose Buy Now, whether it slows down servers, and whether click logs alone justify a full rollout.</p>
+      </div>
+      <div class="card">
+        <div class="kpi-label" style="color: var(--emerald);">2. What We Found</div>
+        <h2 style="margin-top: 6px;">3.48x iOS Safari Gap &amp; 1.94x Slowdown</h2>
+        <p class="kpi-note"><strong>Mobile Safari</strong> chose Buy Now at <strong>14.93%</strong> vs <strong>4.67%</strong> for everyone else (and <strong>14.93% vs 4.29%</strong> against Chrome on the exact same iPhones). Meanwhile, the Buy Now API endpoint is <strong>1.94x slower</strong> (149ms vs 77ms median) and &gt;500ms slow requests doubled (106 vs 53).</p>
+      </div>
+      <div class="card">
+        <div class="kpi-label" style="color: var(--amber);">3. How This Helps</div>
+        <h2 style="margin-top: 6px;">Stop Blind Rollout, Fix Speed, Log Views</h2>
+        <p class="kpi-note">Saves engineering from shipping a 2x slower checkout button on incomplete data (4,200 clickers per arm with zero page-view counts). Gives a clear action plan: speed up <code>/checkout/buy-now</code>, log page impressions and orders, and use selective routing where slow checkouts hurt low-uptake segments.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="kpi-grid">
     <div class="card">
       <div class="kpi-label">iPhone-Only Natural Split</div>

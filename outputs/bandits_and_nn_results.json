@@ -1,0 +1,60 @@
+{
+  "simple_nn": {
+    "device": "cpu",
+    "oof_roc_auc": 0.5636
+  },
+  "bandit_sweep": [
+    {
+      "lambda_penalty": 0.0,
+      "static_100_utility": 210.0,
+      "thompson_sampling_utility": 194.0,
+      "ts_show_rate_pct": 89.64
+    },
+    {
+      "lambda_penalty": 0.5,
+      "static_100_utility": 106.14,
+      "thompson_sampling_utility": 88.09,
+      "ts_show_rate_pct": 79.52
+    },
+    {
+      "lambda_penalty": 1.0,
+      "static_100_utility": 2.27,
+      "thompson_sampling_utility": 12.14,
+      "ts_show_rate_pct": 35.12
+    },
+    {
+      "lambda_penalty": 1.5,
+      "static_100_utility": -101.59,
+      "thompson_sampling_utility": -6.61,
+      "ts_show_rate_pct": 23.4
+    },
+    {
+      "lambda_penalty": 2.0,
+      "static_100_utility": -205.45,
+      "thompson_sampling_utility": -13.67,
+      "ts_show_rate_pct": 19.17
+    },
+    {
+      "lambda_penalty": 2.5,
+      "static_100_utility": -309.32,
+      "thompson_sampling_utility": -22.05,
+      "ts_show_rate_pct": 18.21
+    },
+    {
+      "lambda_penalty": 3.0,
+      "static_100_utility": -413.18,
+      "thompson_sampling_utility": -37.54,
+      "ts_show_rate_pct": 15.33
+    }
+  ],
+  "latency_models": [
+    {
+      "model": "Ridge",
+      "oof_mae_ms": 47.15
+    },
+    {
+      "model": "XGBoost",
+      "oof_mae_ms": 46.12
+    }
+  ]
+}

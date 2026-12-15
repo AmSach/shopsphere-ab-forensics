@@ -1,4 +1,4 @@
-"""ShopSphere A/B Test 10-Pass Forensic Analytics Package."""
+"""ShopSphere A/B Analysis Package."""
 
 from shopsphere_ab.parser import (
     DEFAULT_CONTROL_LOG,
