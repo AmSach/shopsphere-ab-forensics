@@ -368,66 +368,59 @@
 
   <section class="gallery">
     <div class="card">
-      <div class="chart-title">1. Same-Phone iOS Check &amp; Small-Group Shrinkage (Wilson CIs)</div>
+      <div class="chart-title">1. Same-Phone iOS Check &amp; Tiny Group Adjustment</div>
       <img src="charts/01_causal_within_ios_and_eb_shrinkage.png" alt="iOS Safari vs Chrome and Empirical Bayes" />
       <div class="chart-explain">
-        <p><strong>Left (Who picks Buy Now):</strong> Compares phone/PC browsers against the dashed 5% average. Even on the exact same iPhones, <strong>iOS Safari (14.93%, green)</strong> beats <strong>iOS Chrome (4.29%, blue)</strong>, while Windows Chrome sits lowest (1.64%, red). Wide error lines mean fewer visitors in that group.</p>
-        <p><strong>Right (Fixing tiny groups):</strong> Groups with just 4 or 5 people and 0 clicks (gray 0% dots) get pulled gently toward the dashed 5% line (blue dots ~4.4%) so luck on 5 visitors does not look like certainty. Huge groups like Mobile Chrome (2,961) stay untouched.</p>
-        <p><strong>Takeaway:</strong> Safari users truly choose Buy Now more often even on identical iPhones, and tiny 5-person groups stay safely smoothed.</p>
+        <p><strong>What you see:</strong> On the left, the green dot (<strong>iPhone Safari at 14.9%</strong>) sits more than 3x farther right than the blue dot (<strong>iPhone Chrome at 4.3%</strong>) and nearly 10x farther than Windows Chrome (1.6%). On the right, tiny 4-5 person groups with 0 clicks (gray 0% dots) nudge toward the 5% line (blue ~4.4%).</p>
+        <p><strong>What this proves:</strong> High Buy Now usage is not "rich iPhone owners spending faster" - on the exact same iPhones, Safari picks Buy Now 3.5x more than Chrome, pointing to Safari's own checkout flow. Tiny 0/5 buckets just lack data rather than proving zero interest.</p>
       </div>
     </div>
     <div class="card">
-      <div class="chart-title">2. Buy Now Server Speed &amp; Slow-Request Spikes</div>
+      <div class="chart-title">2. Buy Now Server Speed &amp; Slow Spikes</div>
       <img src="charts/02_sre_endpoint_latency_forensics.png" alt="Server latency and slow spikes" />
       <div class="chart-explain">
-        <p><strong>Left (Speed per button):</strong> Solid bars show normal middle speed (<strong>Median</strong>); taller faded bars show slow tail cases (<strong>P95</strong>, slowest 5%). <strong>Treatment Buy Now (149ms, red)</strong> takes nearly <strong>double (1.94x)</strong> the time of Add to Cart (75ms / 77ms).</p>
-        <p><strong>Right (Daily slow spikes &gt; 500ms):</strong> Counts clicks slower than half a second across August 2026. The red Treatment line (<strong>106 spikes</strong>) sits roughly double the gray Control line (<strong>53 spikes</strong>).</p>
-        <p><strong>Takeaway:</strong> Checking only overall speed (75ms vs 80ms) hid a 1.94x slower Buy Now checkout endpoint and doubled slow spikes.</p>
+        <p><strong>What you see:</strong> On the left, the red <strong>Buy Now</strong> bars (149ms typical, 266ms slow tail) stand nearly <strong>twice as tall</strong> as Add to Cart (75ms / 77ms). On the right, the red Treatment line sits above the gray Control line on almost every day in August (<strong>106 vs 53 slow spikes</strong> over 0.5s).</p>
+        <p><strong>What this proves:</strong> Looking only at overall page speed (75ms vs 80ms) hid a <strong>2x slower Buy Now checkout route</strong> and doubled server hiccups. Backend speed must be fixed before rolling Buy Now out to all users.</p>
       </div>
     </div>
     <div class="card">
-      <div class="chart-title">3. Bayesian Rate Range &amp; Daily p-value Across August</div>
+      <div class="chart-title">3. Certainty Check &amp; Full-Month Consistency</div>
       <img src="charts/03_bayesian_posterior_and_sequential_peeking.png" alt="Bayesian posterior and peeking" />
       <div class="chart-explain">
-        <p><strong>Left (How sure are we?):</strong> Uses 100,000 simulated draws to plot where each group's true Buy Now rate lives. The tall gray spike (Other ~4.7%) and wide green hill (Mobile Safari ~15.4%) barely touch, giving <strong>99.999% odds</strong> Safari is higher (+5.16 to +17.25 pp gap).</p>
-        <p><strong>Right (Day-by-day luck check):</strong> Tracks the cumulative Fisher p-value across August (lower = less likely to be luck). After August 17, the blue line drops far below the green 0.001 bar and stays there.</p>
-        <p><strong>Takeaway:</strong> Mobile Safari's gap is steady over the whole month, not a 1-day glitch.</p>
+        <p><strong>What you see:</strong> On the left, the narrow gray hill (Other browsers ~4.7%) and wide green hill (Mobile Safari ~15.4%) do not touch at all. On the right, from Aug 2 to Aug 31, the blue line drops cleanly to the bottom (p = 0.000008).</p>
+        <p><strong>What this proves:</strong> We are <strong>99.999% sure</strong> Mobile Safari chooses Buy Now more often (+5.16 to +17.25 pp lead), and that lead held steady all month rather than being a 1-day fluke.</p>
       </div>
     </div>
     <div class="card">
-      <div class="chart-title">4. Honest ML vs Leaking Server Speed &amp; Missing Views</div>
+      <div class="chart-title">4. Guessing Clicks Beforehand, Target Leakage &amp; Missing Views</div>
       <img src="charts/04_ml_benchmark_leakage_and_denominator_bounds.png" alt="ML benchmark and denominator bounds" />
       <div class="chart-explain">
-        <p><strong>Left (Can AI guess who clicks Buy Now?):</strong> Dashed line (0.50) = blind coin flip. Honest pre-click Logistic Regression (0.5625) and XGBoost (0.5457) barely beat a flip because logs lack buyer intent. Adding server speed (<code>request_time</code>, red <strong>0.8630</strong>) is <strong>cheating (target leakage)</strong> because the model spots the 1.94x slower Buy Now clock after clicking.</p>
-        <p><strong>Right (Missing page views grid):</strong> Tests "what if" total page views from 25k to 80k. Green (+11.6 pp) vs red (-11.6 pp) proves the exact same 4,200 clicks flip from a win to a loss when page-view counts change.</p>
-        <p><strong>Takeaway:</strong> Pre-click logs cannot strongly predict intent, and without total page views, overall conversion lift is unknowable.</p>
+        <p><strong>What you see:</strong> On the left, honest models sit right next to the <strong>0.50 coin-flip line</strong> (0.55-0.56), while only the red bar jumps to <strong>0.86</strong>. On the right, the exact same 4,200 clicks flip from bright green (+11.6 pp win) to dark red (-11.6 pp loss) as unknown page views change.</p>
+        <p><strong>What this proves:</strong> Phone and time of day barely predict if someone picks Buy Now (0.86 is fake cheating by peeking at the slower server clock after clicking). Without total page-view counts, nobody can claim Buy Now lifted total sales.</p>
       </div>
     </div>
     <div class="card">
-      <div class="chart-title">5. All GPU Models: LogReg, XGBoost, CatBoost, LightGBM, PyTorch, Bandits &amp; Ridge</div>
+      <div class="chart-title">5. All 7 AI Models, Neural Training &amp; Predicting Server Speed</div>
       <img src="charts/05_gpu_training_results.png" alt="RTX 5070 GPU training results" />
       <div class="chart-explain">
-        <p><strong>Top Left (7 click classifiers on RTX 5070):</strong> Tuned Logistic Regression (0.5551, green) beat LightGBM (0.5544), Ensemble (0.5525), PyTorch ResNet (0.5490), CatBoost (0.5334), and XGBoost (0.5197). Every model hits the same ~0.55 ceiling.</p>
-        <p><strong>Top Right (Neural net training):</strong> Training error drops cleanly over 40 epochs while unseen validation error flattens after epoch 10 (cannot learn noise).</p>
-        <p><strong>Bottom Left &amp; Right (Live Bandits + Speed prediction):</strong> Left tracks cumulative net score as 4,200 visitors arrive under light delay cost. Right shows 4 models predicting <strong>server speed in milliseconds</strong> (~46-47 ms error): unlike buyer clicks, server latency IS predictable.</p>
+        <p><strong>What you see:</strong> Top Left shows all 7 models (XGBoost, CatBoost, LightGBM, PyTorch ResNet, Ensemble, LogReg) crowded around the same <strong>~0.55</strong> mark, and Top Right shows the dashed test curve going flat after round 10. Bottom Right shows all 4 models predicting server latency within <strong>~46 ms</strong>.</p>
+        <p><strong>What this proves:</strong> Fancier AI models cannot beat a simple scorecard (~0.56) when logs lack cart total or user intent. Server delay is predictable from the logs (~46 ms error), but human click choices are not.</p>
       </div>
     </div>
     <div class="card">
-      <div class="chart-title">6. 1,200-Epoch Grokking Stress Test &amp; Bandit Cost Frontier</div>
+      <div class="chart-title">6. Trying to Force a Hidden Rule &amp; Smart ON/OFF Switching</div>
       <img src="charts/06_grokking_and_bandit_frontier.png" alt="Grokking test and bandit frontier" />
       <div class="chart-explain">
-        <p><strong>Left (Can extra training find a secret rule?):</strong> Over 1,200 epochs with heavy penalty on RTX 5070, the blue training curve hits 0.999 (memorizing every visitor by heart), while orange/pink unseen validation curves stay flat around 0.50 (coin flip).</p>
-        <p><strong>Right (When smart hiding beats showing everyone):</strong> Moving right makes slow checkouts cost more (<code>lambda</code> from 0 to 3). Red (Static 100% Buy Now) crashes to -413, while green (<strong>Thompson Sampling</strong>) and blue (<strong>LinUCB</strong>) hide Buy Now on low-uptake groups like Windows Chrome, beating Static <strong>5.3x at lambda=1.0</strong>.</p>
-        <p><strong>Takeaway:</strong> Human click data has no hidden formula to "grok," and selective routing protects slow desktop traffic.</p>
+        <p><strong>What you see:</strong> On the left, training accuracy shoots to 1.00 (blue), while unseen visitor accuracy drops back to <strong>0.50 (coin flip)</strong>. On the right, as slow checkouts cost more going right, the red line (Show Everyone) plunges to -413 while green/blue (Smart Switch) stay near 0 (beating red <strong>5.3x at lambda=1.0</strong>).</p>
+        <p><strong>What this proves:</strong> Extra training rounds only memorize noise because there is no secret math rule hiding in human clicks. When checkout latency hurts, turning Buy Now OFF for low-interest desktop traffic outperforms showing it to 100% of visitors.</p>
       </div>
     </div>
     <div class="card" style="grid-column: 1 / -1;">
-      <div class="chart-title">7. OLS Straight Line (57 Negative Guesses) vs Logistic S-Curve &amp; Complete Model Comparison</div>
+      <div class="chart-title">7. Why Straight Lines Break (57 Negative Guesses) &amp; Every Model Side by Side</div>
       <img src="charts/07_ols_vs_logistic_and_all_models.png" alt="OLS negative guesses vs Logistic S-curve and all models compared" />
       <div class="chart-explain">
-        <p><strong>Left (Why straight lines fail for % chances):</strong> Lines up all 4,200 Treatment visitors from lowest guess to highest. Standard <strong>OLS Linear Regression (red)</strong> shoots straight below the dashed yellow 0% floor, giving <strong>57 impossible negative click chances</strong> (down to -4.01%). <strong>Logistic Regression (green)</strong> bends scores through an S-curve so predictions always stay safely between 0% and 100%.</p>
-        <p><strong>Right (All 9 models side by side):</strong> Compares every model from Python CPU + RTX 5070 GPU against the dashed 0.50 coin-flip line. All honest models sit tightly between 0.5334 and 0.5636, while only the leaked speed cheat hits 0.8630 (red).</p>
-        <p><strong>Takeaway:</strong> Never use straight-line regression for yes/no click probabilities, and never trust a boosted tree accuracy jump without checking for post-click leakage.</p>
+        <p><strong>What you see:</strong> On the left, the red straight line crosses below the dashed yellow 0% floor on <strong>57 shoppers</strong> down to <strong>-4.01%</strong>, while the green S-curve stays safely above 0%. On the right, every honest model stacks tightly between 0.53 and 0.56 right next to the 0.50 coin-flip line, far behind the fake red 0.86 cheat bar.</p>
+        <p><strong>What this proves:</strong> Straight-line regression breaks for probabilities because it predicts impossible negative chances (-4%), so we must bend scores through an S-curve (Logistic Regression). Put together, all 9 models confirm the same decision: fix Buy Now backend speed, log real page views, and do not roll out blindly.</p>
       </div>
     </div>
   </section>
