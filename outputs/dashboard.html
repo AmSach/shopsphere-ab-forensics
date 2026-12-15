@@ -328,40 +328,40 @@
 
   <section class="sim-grid">
     <div class="card">
-      <h2>Interactive Bandit Latency-Cost Simulator</h2>
-      <p class="kpi-note">Adjust how costly slow checkouts (&gt;100ms) are. Watch when Thompson Sampling beats Static 100% by hiding Buy Now on low-uptake segments.</p>
+      <h2>Smart ON/OFF Button Switch Simulator (Bandit Router)</h2>
+      <p class="kpi-note">Buy Now runs slower than Add to Cart (149ms vs 77ms). Slide below to set how much slow checkouts hurt you: an automatic switch ("Bandit" - tested with two rules, <strong>Thompson Sampling</strong> and <strong>LinUCB</strong>) beats showing Buy Now blindly to 100% of users by turning it OFF where few click it.</p>
       <label>
-        <span>Latency Penalty (lambda per sec &gt; 100ms)</span>
+        <span>How much slow checkouts hurt (0 = free, 3 = very costly)</span>
         <strong id="lam-val" style="color: var(--text);">1.0</strong>
       </label>
       <input type="range" id="lam-slider" min="0" max="3" step="0.5" value="1.0" />
-      <div style="display:flex; gap:16px; margin-top:12px; font-size:0.9rem;">
-        <div>Static 100%: <strong id="static-util">2.27</strong></div>
-        <div>Thompson Sampling: <strong id="ts-util" style="color:var(--emerald);">12.14</strong></div>
-        <div>LinUCB: <strong id="lin-util" style="color:var(--sky);">6.12</strong></div>
+      <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; font-size:0.88rem;">
+        <div>Show Everyone (100%): <strong id="static-util">2.27</strong></div>
+        <div>Smart Switch - Thompson: <strong id="ts-util" style="color:var(--emerald);">12.14</strong></div>
+        <div>Smart Switch - LinUCB: <strong id="lin-util" style="color:var(--sky);">6.12</strong></div>
       </div>
       <table>
-        <thead><tr><th>Segment</th><th>Buy Now %</th><th>Policy at this lambda</th></tr></thead>
+        <thead><tr><th>Visitor Group</th><th>Buy Now %</th><th>Decision at this cost</th></tr></thead>
         <tbody id="seg-body"></tbody>
       </table>
     </div>
 
     <div class="card">
-      <h2>Missing Page-View Denominator Calculator</h2>
-      <p class="kpi-note">Both logs stopped at 4,200 clicking visitors. Without total page views, true click-through lift is unknown.</p>
+      <h2>Missing Total Page-View Simulator</h2>
+      <p class="kpi-note">Both logs only recorded clicks (4,200 people per page) and never saved how many total visitors loaded the page without clicking. Drag below to see why true lift is unknown.</p>
       <label>
-        <span>Control Page Views</span>
+        <span>Total Visitors Shown Old Page (Control)</span>
         <strong id="ctrl-views-val" style="color: var(--text);">50,000</strong>
       </label>
       <input type="range" id="ctrl-views" min="25000" max="80000" step="5000" value="50000" />
       <label>
-        <span>Treatment Page Views</span>
+        <span>Total Visitors Shown New Page (Treatment)</span>
         <strong id="treat-views-val" style="color: var(--text);">50,000</strong>
       </label>
       <input type="range" id="treat-views" min="25000" max="80000" step="5000" value="50000" />
       <div style="margin-top:16px; font-size:0.95rem;">
-        <div>Control CTR: <strong id="ctrl-ctr">8.40%</strong> | Treatment CTR: <strong id="treat-ctr">8.40%</strong></div>
-        <div style="margin-top:6px;">Implied Lift: <strong id="ctr-lift" style="font-size:1.2rem;">+0.00 pp</strong></div>
+        <div>Old Page Click Rate: <strong id="ctrl-ctr">8.40%</strong> | New Page Click Rate: <strong id="treat-ctr">8.40%</strong></div>
+        <div style="margin-top:6px;">Apparent Lift: <strong id="ctr-lift" style="font-size:1.2rem;">+0.00 pp</strong></div>
       </div>
     </div>
   </section>
