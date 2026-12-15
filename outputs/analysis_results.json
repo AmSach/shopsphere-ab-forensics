@@ -9,6 +9,62 @@
     "control_unique_visitors": 4200,
     "treatment_unique_visitors": 4200,
     "crossover_visitors": 0,
+    "device_balance": {
+      "control": {
+        "desktop": 1000,
+        "mobile": 4000
+      },
+      "treatment": {
+        "desktop": 1000,
+        "mobile": 4000
+      }
+    },
+    "browser_mix_pct": {
+      "control|desktop": {
+        "brave": 0.0,
+        "chrome": 90.9,
+        "edge": 3.2,
+        "firefox": 2.0,
+        "opera": 2.2,
+        "other": 0.5,
+        "safari": 0.6,
+        "samsung_internet": 0.6,
+        "uc_browser": 0.0
+      },
+      "control|mobile": {
+        "brave": 0.3,
+        "chrome": 88.1,
+        "edge": 0.0,
+        "firefox": 0.0,
+        "opera": 4.9,
+        "other": 0.5,
+        "safari": 4.0,
+        "samsung_internet": 0.6,
+        "uc_browser": 1.7
+      },
+      "treatment|desktop": {
+        "brave": 0.0,
+        "chrome": 90.9,
+        "edge": 3.2,
+        "firefox": 2.0,
+        "opera": 2.2,
+        "other": 0.5,
+        "safari": 0.6,
+        "samsung_internet": 0.6,
+        "uc_browser": 0.0
+      },
+      "treatment|mobile": {
+        "brave": 0.3,
+        "chrome": 88.1,
+        "edge": 0.0,
+        "firefox": 0.0,
+        "opera": 4.9,
+        "other": 0.5,
+        "safari": 4.0,
+        "samsung_internet": 0.6,
+        "uc_browser": 1.7
+      }
+    },
     "overall_buy_now_percent": 5.0,
     "mobile_safari_percent": 14.93,
     "other_percent": 4.67,
@@ -228,6 +284,20 @@
     ]
   },
   "server_speed": {
+    "overall_variant_guardrails": {
+      "control": {
+        "requests": 5000,
+        "success_percent": 96.3,
+        "median_s": 0.075,
+        "p95_s": 0.172
+      },
+      "treatment": {
+        "requests": 5000,
+        "success_percent": 96.12,
+        "median_s": 0.08,
+        "p95_s": 0.2
+      }
+    },
     "endpoint_latency": {
       "control|add_to_cart": {
         "requests": 5000,

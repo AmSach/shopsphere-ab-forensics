@@ -61,6 +61,11 @@ def check_baseline(datasets: ExperimentDatasets) -> dict[str, Any]:
     safari_rate = float(summary.loc["Mobile Safari", "rate"])
     other_rate = float(summary.loc["Other visitors", "rate"])
 
+    # Assignment Steps 10-11: Verify device balance (4,000 mobile / 1,000 desktop) & browser mix (%) across clicks.
+    clicks = datasets.combined_clicks
+    dev_ct = pd.crosstab(clicks["variant"], clicks["device"])
+    browser_ct = (pd.crosstab([clicks["variant"], clicks["device"]], clicks["browser"], normalize="index") * 100.0).round(1)
+
     # Fisher Odds Ratio:
     # OR = (Safari_Buy * Other_Cart) / (Safari_Cart * Other_Buy) = (20 * 3,876) / (114 * 190) = 3.579
     table = pd.crosstab(tv["visitor_group"], tv["cta"]).loc[
@@ -74,6 +79,11 @@ def check_baseline(datasets: ExperimentDatasets) -> dict[str, Any]:
         "control_unique_visitors": len(ctrl_ids),
         "treatment_unique_visitors": len(treat_ids),
         "crossover_visitors": len(ctrl_ids & treat_ids),
+        "device_balance": {var: {dev: int(cnt) for dev, cnt in row.items()} for var, row in dev_ct.iterrows()},
+        "browser_mix_pct": {
+            f"{idx[0]}|{idx[1]}": {br: float(pct) for br, pct in row.items()}
+            for idx, row in browser_ct.iterrows()
+        },
         "overall_buy_now_percent": round(float(tv["is_buy_now"].mean() * 100.0), 2),
         "mobile_safari_percent": round(safari_rate * 100.0, 2),
         "other_percent": round(other_rate * 100.0, 2),
@@ -131,8 +141,16 @@ def check_repeats_and_ios(datasets: ExperimentDatasets) -> dict[str, Any]:
 
 
 def check_server_speed(datasets: ExperimentDatasets) -> dict[str, Any]:
-    """Compare server latency and >500ms slow spikes per button endpoint."""
+    """Compare coarse variant guardrails (Step 20) plus hidden latency per button endpoint."""
     clicks = datasets.combined_clicks
+    # Step 20 baseline guardrail: coarse variant-level HTTP 2xx success % + median/p95 seconds.
+    by_variant = clicks.groupby("variant").agg(
+        requests=("request_id", "count"),
+        success_percent=("is_http_success", lambda s: round(float(s.mean() * 100.0), 2)),
+        median_s=("request_time", "median"),
+        p95_s=("request_time", lambda s: s.quantile(0.95)),
+    )
+
     by_button = clicks.groupby(["variant", "cta"])["request_time"].agg(
         requests="count",
         median_s="median",
@@ -148,6 +166,10 @@ def check_server_speed(datasets: ExperimentDatasets) -> dict[str, Any]:
     _, mwu_p = mannwhitneyu(treat_bn, treat_atc, alternative="two-sided")
 
     return {
+        "overall_variant_guardrails": {
+            var: {k: (int(v) if k == "requests" else round(float(v), 3)) for k, v in row.items()}
+            for var, row in by_variant.iterrows()
+        },
         "endpoint_latency": {
             f"{idx[0]}|{idx[1]}": {k: (int(v) if k in {"requests", "slow_gt_500ms"} else round(float(v), 4)) for k, v in row.items()}
             for idx, row in by_button.iterrows()

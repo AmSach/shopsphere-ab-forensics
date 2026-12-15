@@ -22,6 +22,7 @@ def test_parser_and_baseline() -> None:
     assert base["control_unique_visitors"] == 4200
     assert base["treatment_unique_visitors"] == 4200
     assert base["crossover_visitors"] == 0
+    assert base["device_balance"] == {"control": {"desktop": 1000, "mobile": 4000}, "treatment": {"desktop": 1000, "mobile": 4000}}
     assert base["overall_buy_now_percent"] == 5.0
     assert base["mobile_safari_percent"] == 14.93
     assert base["other_percent"] == 4.67
@@ -39,6 +40,8 @@ def test_ios_speed_bayes_and_leakage_checks() -> None:
     assert ios["ios_fisher_p_value"] < 0.005
 
     spd = res["server_speed"]
+    assert spd["overall_variant_guardrails"]["control"]["median_s"] == 0.075
+    assert spd["overall_variant_guardrails"]["treatment"]["median_s"] == 0.08
     assert spd["buy_now_vs_atc_median_ratio"] > 1.8
     assert spd["control_slow_gt_500ms"] == 53
     assert spd["treatment_slow_gt_500ms"] == 106
@@ -67,16 +70,20 @@ def test_simple_nn_bandits_and_artifacts() -> None:
         "README.md",
         "LINKEDIN_POST.md",
         "docs/FIRST_PRINCIPLES_GUIDE.md",
+        "docs/ASSIGNMENT_COVERAGE_AND_BEYOND.md",
     ]:
         assert (Path(PROJECT_ROOT) / rel).exists(), f"Missing {rel}"
 
-    for doc in ["README.md", "LINKEDIN_POST.md", "docs/FIRST_PRINCIPLES_GUIDE.md"]:
+    for doc in ["README.md", "LINKEDIN_POST.md", "docs/FIRST_PRINCIPLES_GUIDE.md", "docs/ASSIGNMENT_COVERAGE_AND_BEYOND.md"]:
         text = (Path(PROJECT_ROOT) / doc).read_text(encoding="utf-8")
         assert "\u2014" not in text and "\u2013" not in text
 
     dashboard_html = (Path(PROJECT_ROOT) / "outputs" / "dashboard.html").read_text(encoding="utf-8")
     assert 'id="tab-btn-guide"' in dashboard_html
     assert 'id="panel-guide"' in dashboard_html
+    assert 'id="tab-btn-beyond"' in dashboard_html
+    assert 'id="panel-beyond"' in dashboard_html
     assert "Say out loud:" in dashboard_html
+    assert "Five Big Things We Uncovered" in dashboard_html
     assert "07_ols_vs_logistic_and_all_models.png" in dashboard_html
     assert (Path(PROJECT_ROOT) / "outputs" / "charts" / "07_ols_vs_logistic_and_all_models.png").exists()

@@ -267,6 +267,7 @@
     <div class="tabs" role="tablist" aria-label="Workspace view">
       <button id="tab-btn-dash" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-dash" type="button">Dashboard &amp; Simulators</button>
       <button id="tab-btn-guide" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-guide" type="button">First-Principles Handbook</button>
+      <button id="tab-btn-beyond" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-beyond" type="button">Assignment Coverage &amp; Beyond</button>
     </div>
   </header>
 
@@ -584,6 +585,57 @@ python3 -m pytest tests/ -v</code></pre>
     </div>
   </div>
 
+  <div id="panel-beyond" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-beyond" hidden>
+    <div class="guide-toolbar">
+      <input id="beyond-search" class="guide-search" type="search" placeholder="Search coverage (Checklist, Step 20, Latency, ML, Bandits)..." aria-label="Search assignment coverage" />
+      <span id="beyond-search-count" class="kpi-note"></span>
+      <button id="beyond-clear-btn" class="ghost-btn" type="button">Clear</button>
+      <button id="beyond-print-btn" class="ghost-btn" type="button">Print / PDF</button>
+      <button id="beyond-back-btn" class="ghost-btn" type="button">Back to Dashboard</button>
+    </div>
+
+    <div class="guide-layout">
+      <aside class="card guide-toc" aria-label="Coverage sections">
+        <div class="guide-toc-title">On This Page</div>
+        <nav id="beyond-toc-nav"></nav>
+      </aside>
+
+      <article id="beyond-article" class="card guide-article">
+        <!-- BEYOND_HTML_START -->
+<h1 id="assignment-coverage-beyond-simple-first-principles-breakdown">Assignment Coverage &amp; Beyond (Simple First-Principles Breakdown)</h1>
+<p>Live View: <strong>https://shopsphereforensics.vercel.app/#beyond</strong></p>
+<p>This page compares <strong>everything the assignment <code>.docx</code> asked for</strong> against <strong>what our project delivered and uncovered beyond the basics</strong>. Written in plain everyday words.</p>
+<hr />
+<h2 id="1-exact-problem-statement-requirements-from-the-assignment-guide">1. Exact Problem Statement &amp; Requirements (From the Assignment Guide)</h2>
+<ul><li><strong>Problem Statement:</strong> <em>&quot;In this exercise, you will study two versions of a product page for the fictional ShopSphere store. The control page has an Add to Cart button. The treatment page also has a Buy Now button. You will use Python to read the accompanying Nginx web logs and investigate how visitors used the two buttons.&quot;</em></li><li><strong>Question the data CAN answer:</strong> <em>&quot;Among visitors who clicked a CTA on the treatment page, were Mobile Safari visitors more likely than other visitors to choose Buy Now?&quot;</em></li><li><strong>Question the data CANNOT answer:</strong> <em>&quot;Did adding Buy Now increase the percentage of all page visitors who took a purchase action? Page-view data would be needed to answer it.&quot;</em></li><li><strong>Main limitation:</strong> <em>&quot;The two log files contain button clicks. They do not contain every product-page view... Here we have the numerator, the clicks, but not the denominator, the page views.&quot;</em></li></ul>
+<h3 id="exact-13-item-submission-checklist">Exact 13-Item Submission Checklist</h3>
+<ol><li>Describe the intended difference between the control and treatment pages.</li><li>State the research question that the available logs can answer.</li><li>Parse both log files into DataFrames.</li><li>Verify row counts, device balance, browser balance, and absence of crossover.</li><li>Explain why the visitor is the main unit of analysis.</li><li>Use the first CTA click to create one row per visitor.</li><li>Calculate overall Buy Now uptake in the treatment.</li><li>Compare Mobile Safari with other treatment visitors.</li><li>Report the percentage-point difference and relative rate.</li><li>Include a zero-based bar chart.</li><li>Explain the Fisher-test p-value in ordinary language.</li><li>Check server success rates and request times.</li><li>State what cannot be concluded without page-view and purchase data.</li></ol>
+<hr />
+<h2 id="2-did-we-satisfy-every-requirement-cleanly-13-13-audit">2. Did We Satisfy Every Requirement Cleanly? (13 / 13 Audit)</h2>
+<p>Yes. Every check in the <code>.docx</code> matches cleanly inside <a href="file:///E:/shopsphere-ab-forensics/src/shopsphere_ab/analysis.py" class="guide-link">analysis.py</a> and our 6-cell notebook:</p>
+<ul><li><strong>Control vs Treatment &amp; counts:</strong> <code>5,000</code> clicks in Control (<code>Add to Cart</code> only) vs <code>5,000</code> clicks in Treatment (<code>Add to Cart</code> + <code>Buy Now</code>), <strong><code>0</code> unparsed lines</strong>, <strong><code>0</code> crossover visitors</strong> between arms.</li><li><strong>Device &amp; browser balance:</strong> Both logs have <strong><code>4,000</code> mobile / <code>1,000</code> desktop</strong> clicks (<code>device_balance</code>) and matching browser shares (<code>browser_mix_pct</code>).</li><li><strong>One row per visitor (<code>keep=&quot;first&quot;</code>):</strong> Collapses <code>5,000</code> clicks -&gt; <strong><code>4,200</code> unique visitors</strong> per arm (<code>210</code> Buy Now = <strong><code>5.00%</code></strong>, <code>3,990</code> Add to Cart = <strong><code>95.00%</code></strong>).</li><li><strong>Mobile Safari vs Everyone Else:</strong> <strong><code>14.93%</code></strong> (<code>20/134</code>) vs <strong><code>4.67%</code></strong> (<code>190/4,066</code>) = <strong><code>+10.25 pp</code></strong> exact (<code>10.26</code> if subtracting rounded <code>14.93 - 4.67</code>), <strong><code>3.19x</code> rate</strong>, <strong>zero-based bar chart</strong> (<code>ylim(0, 18)</code>), <strong>Fisher <code>OR = 3.579</code></strong>, <strong><code>p = 7.89e-6</code></strong> (<code>&lt; 8</code> times in a million by hat-draw luck).</li><li><strong>Coarse server guardrails (<code>Step 20</code>):</strong> Control <strong><code>96.30%</code></strong> HTTP success (<code>0.075s</code> median, <code>0.172s</code> p95) vs Treatment <strong><code>96.12%</code></strong> (<code>0.080s</code> median, <code>0.200s</code> p95).</li><li><strong>Missing denominator:</strong> Documented + modeled with the live <strong>Missing Page-View Simulator</strong> showing true lift swings from <code>-11.6 pp</code> to <code>+11.6 pp</code>.</li></ul>
+<hr />
+<h2 id="3-five-big-things-we-uncovered-beyond-the-basic-guide">3. Five Big Things We Uncovered Beyond the Basic Guide</h2>
+<h3 id="1-the-hidden-194x-buy-now-server-bug-missed-by-step-20">1. The Hidden <code>1.94x</code> Buy Now Server Bug (Missed by Step 20)</h3>
+<p>The basic guide only checked overall <code>Control</code> (<code>0.075s</code>) vs <code>Treatment</code> (<code>0.080s</code>) and concluded speeds looked fine. Why? Because <code>95%</code> of Treatment clicks still hit <code>Add to Cart</code>. Once we split server timing by button:</p>
+<ul><li><code>/api/v1/checkout/buy-now</code> took <strong><code>0.149s</code> median (<code>1.94x</code> slower</strong> than <code>0.077s</code> Add to Cart, Mann-Whitney U <code>p = 5.38e-81</code>).</li><li>Slow spikes over half a second (<code>&gt; 500ms</code>) <strong>doubled (<code>106</code> vs <code>53</code>)</strong>.</li></ul>
+<h3 id="2-testing-the-rich-iphone-buyer-excuse-on-identical-hardware">2. Testing the &quot;Rich iPhone Buyer&quot; Excuse on Identical Hardware</h3>
+<p>Instead of stopping at &quot;we cannot prove causality,&quot; we checked <strong>only iPhone (<code>iOS</code>) visitors</strong>:</p>
+<ul><li><strong><code>iOS Safari</code>:</strong> <strong><code>14.93%</code></strong> (<code>20/134</code>) vs <strong><code>iOS Chrome</code>:</strong> <strong><code>4.29%</code></strong> (<code>6/140</code>) = <strong><code>3.48x</code> gap</strong> (<code>p = 0.00335</code>) on the exact same phones. That points straight to Safari&#x27;s in-browser checkout UX, not phone price.</li></ul>
+<h3 id="3-proving-repeat-clickers-never-changed-their-mind-0-736">3. Proving Repeat Clickers Never Changed Their Mind (<code>0 / 736</code>)</h3>
+<p>We audited all <strong><code>736</code> Treatment repeat clickers</strong> (<code>800</code> extra clicks). Exactly <strong><code>0</code> out of <code>736</code> ever switched buttons</strong>, so keeping the first click vs last click gives the exact same rates. Also added <strong>Wilson 95% bounds</strong> (<code>0/5</code> -&gt; <code>0% to 43.45%</code> instead of fake <code>0% to 0%</code>) and <strong>40-visitor shrinkage</strong> toward <code>5%</code>.</p>
+<h3 id="4-testing-real-ml-catching-ols-failure-target-leakage-zero-grokking">4. Testing Real ML, Catching OLS Failure, Target Leakage &amp; Zero Grokking</h3>
+<ul><li><strong>OLS Linear Regression broke:</strong> Straight-line math predicted <strong><code>57</code> impossible negative probabilities</strong> (down to <code>-4.01%</code>), while <strong>Logistic Regression</strong> bends guesses cleanly inside <code>0%-100%</code> (<strong>Chart 7</strong>).</li><li><strong>Simple beat complex:</strong> Across 8 models (<code>LogReg 0.5625</code>, <code>PyTorch 0.5636</code>, <code>LightGBM 0.5544</code>, <code>Ensemble 0.5525</code>, <code>ResNet 0.5490</code>, <code>XGBoost 0.5457</code>, <code>CatBoost 0.5334</code>), all pre-click models stopped near <code>~0.56</code> because server logs miss buyer intent.</li><li><strong>Target Leakage trap:</strong> Including post-click <code>request_time</code> fakes <strong><code>0.8630</code> AUC</strong> by peeking at the slower Buy Now server clock.</li><li><strong>Grokking test (<code>1,200</code> epochs, RTX 5070):</strong> Memorized train noise (<code>0.9993</code>) while unseen visitors stayed random (<code>0.4805</code>).</li></ul>
+<h3 id="5-live-bandit-routing-beats-showing-buy-now-everywhere-53x">5. Live Bandit Routing Beats Showing Buy Now Everywhere (<code>5.3x</code>)</h3>
+<p>When slow checkouts carry a latency penalty (<code>lambda = 1.0</code>), hiding <code>Buy Now</code> on low-click desktop segments like <code>Windows | chrome</code> (<code>1.64%</code>) while keeping it ON for <code>Mobile Safari</code> (<code>14.93%</code>) raises net utility <strong><code>5.3x</code></strong> (<strong>Thompson Sampling <code>12.14</code> vs Static <code>100%</code> <code>2.27</code></strong>).</p>
+<hr />
+<h2 id="4-all-8-official-questions-simple-answer-beyond-proof-say-out-loud">4. All 8 Official Questions (Simple Answer + Beyond Proof + Say Out Loud)</h2>
+<ol><li><strong>&quot;What does one row in the original log represent?&quot;</strong></li><li class="sub-item"><strong>Simple answer:</strong> One HTTP <code>POST</code> click request (<code>Add to Cart</code> or <code>Buy Now</code>), not a person and not a page view.</li><li class="sub-item"><strong>Beyond proof:</strong> Split every raw field into <em>known before click</em> vs <em>recorded after click</em> (<code>status</code>, <code>bytes</code>, <code>request_time</code>) to stop target leakage.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;Each row is one server click event, not a unique person or page view, and server timing fields only happen after the click.&quot;</em></li><li><strong>&quot;Why are there 5,000 clicks but only 4,200 visitors in each variant?&quot;</strong></li><li class="sub-item"><strong>Simple answer:</strong> Some visitors clicked more than once (<code>736</code> repeat clickers added <code>800</code> extra clicks).</li><li class="sub-item"><strong>Beyond proof:</strong> Checked whether any repeat visitor switched CTA buttons: <strong><code>0</code> out of <code>736</code> switched</strong>.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;736 visitors clicked two to four times, adding 800 extra clicks, and zero of them switched buttons.&quot;</em></li><li><strong>&quot;Why do we keep only the first CTA click for the main analysis?&quot;</strong></li><li class="sub-item"><strong>Simple answer:</strong> Users were split by <code>visitor_id</code>; keeping 1 click per visitor prevents repeaters from distorting counts or breaking test independence.</li><li class="sub-item"><strong>Beyond proof:</strong> Proved <code>keep=&quot;first&quot;</code> and <code>keep=&quot;last&quot;</code> return identical numbers (<code>14.93%</code> vs <code>4.67%</code>).</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;Keeping one click per visitor keeps statistical tests fair, and because zero repeaters switched buttons, first vs last click gives identical rates.&quot;</em></li><li><strong>&quot;What percentage of treatment visitors selected Buy Now?&quot;</strong></li><li class="sub-item"><strong>Simple answer:</strong> <code>210 / 4,200</code> = <strong><code>5.00%</code></strong> (<code>3,990</code> clicked <code>Add to Cart</code>).</li><li class="sub-item"><strong>Beyond proof:</strong> Mapped every <code>OS x device x browser</code> segment (<code>14.93%</code> Mobile Safari down to <code>1.64%</code> Windows Chrome) with Wilson error bars.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;Overall Buy Now uptake is 5.00% (210 of 4,200), ranging from 14.93% on Mobile Safari down to 1.64% on Windows Chrome.&quot;</em></li><li><strong>&quot;How does the Mobile Safari selection rate compare with the rate for other visitors?&quot;</strong></li><li class="sub-item"><strong>Simple answer:</strong> <strong><code>14.93%</code></strong> (<code>20/134</code>) vs <strong><code>4.67%</code></strong> (<code>190/4,066</code>) = <strong><code>+10.25 pp</code></strong> (<code>3.19x</code>).</li><li class="sub-item"><strong>Beyond proof:</strong> Verified Bayesian credibility (<code>P(Safari &gt; Other) = 0.99999</code>, <code>[+5.16, +17.25]</code> pp) and 40-visitor shrinkage (<code>12.64%</code>).</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;Mobile Safari is 14.93% vs 4.67% for everyone else - over 3x higher (+10.25 percentage points).&quot;</em></li><li><strong>&quot;What does a p-value below 0.05 suggest in this analysis?&quot;</strong></li><li class="sub-item"><strong>Simple answer:</strong> <code>Fisher p = 7.89e-6</code> means seeing this gap by random sampling luck alone happens <code>&lt; 8</code> times in a million, though it does not prove revenue lift.</li><li class="sub-item"><strong>Beyond proof:</strong> Confirmed with a 10,000-trial hat simulation and verified consistency across all 14 days (<strong>Chart 3</strong>).</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;A p-value of 7.89e-6 shows this difference is not random luck, though significance alone never proves business profit.&quot;</em></li><li><strong>&quot;Why does this result not prove that Safari caused the higher Buy Now uptake?&quot;</strong></li><li class="sub-item"><strong>Simple answer:</strong> Visitors were randomized to the page design, not their browser; Safari users self-select.</li><li class="sub-item"><strong>Beyond proof:</strong> Tested <code>iOS Safari (14.93%)</code> vs <code>iOS Chrome (4.29%)</code> on the exact same iPhones (<code>p = 0.00335</code>), ruling out phone hardware while still noting browser choice is observational.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;People chose their own browser rather than being randomized to Safari. Even on identical iPhones, Safari beat Chrome 3.48x (14.93% vs 4.29%), pointing to Safari UX while still stopping short of causal proof.&quot;</em></li><li><strong>&quot;What extra data would be required to measure product-page conversion?&quot;</strong></li><li class="sub-item"><strong>Simple answer:</strong> Total product-page views (<code>denominator</code> including non-clickers) plus completed purchase / revenue records tied by <code>visitor_id</code>.</li><li class="sub-item"><strong>Beyond proof:</strong> Exposed the <strong><code>1.94x</code> Buy Now slowdown (<code>149ms</code> vs <code>77ms</code>)</strong> that also needs fixing + logging, and built live Page-View and Bandit simulators on Tab 1.</li><li class="say-out-loud"><strong>Say out loud:</strong> <em>&quot;We need total page-view impressions and completed orders tied by visitor ID, plus backend speed tuning on the Buy Now endpoint before rolling out globally.&quot;</em></li></ol>
+        <!-- BEYOND_HTML_END -->
+      </article>
+    </div>
+  </div>
+
   <script>
     const frontier = {
       "0": { static: 210.00, ts: 194.00, lin: 210.00 },
@@ -642,21 +694,22 @@ python3 -m pytest tests/ -v</code></pre>
     }
 
     function switchTab(target, updateHash) {
-      const isGuide = target === "guide";
-      document.getElementById("panel-dash").hidden = isGuide;
-      document.getElementById("panel-guide").hidden = !isGuide;
-      document.getElementById("tab-btn-dash").classList.toggle("active", !isGuide);
-      document.getElementById("tab-btn-guide").classList.toggle("active", isGuide);
-      document.getElementById("tab-btn-dash").setAttribute("aria-selected", String(!isGuide));
-      document.getElementById("tab-btn-guide").setAttribute("aria-selected", String(isGuide));
+      ["dash", "guide", "beyond"].forEach(name => {
+        const active = name === target;
+        document.getElementById("panel-" + name).hidden = !active;
+        const btn = document.getElementById("tab-btn-" + name);
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
       if (updateHash) {
-        history.replaceState(null, "", isGuide ? "#guide" : "#dashboard");
+        const hashMap = { dash: "#dashboard", guide: "#guide", beyond: "#beyond" };
+        history.replaceState(null, "", hashMap[target] || "#dashboard");
       }
     }
 
-    function initHandbook() {
-      const article = document.getElementById("guide-article");
-      const tocNav = document.getElementById("guide-toc-nav");
+    function initDocReader(prefix) {
+      const article = document.getElementById(prefix + "-article");
+      const tocNav = document.getElementById(prefix + "-toc-nav");
       const headings = article.querySelectorAll("h2, h3");
       tocNav.innerHTML = "";
       headings.forEach(h => {
@@ -667,7 +720,7 @@ python3 -m pytest tests/ -v</code></pre>
         if (h.tagName === "H3") link.className = "toc-sub";
         link.addEventListener("click", (ev) => {
           ev.preventDefault();
-          switchTab("guide", false);
+          switchTab(prefix, false);
           history.replaceState(null, "", "#" + h.id);
           h.scrollIntoView({ behavior: "smooth", block: "start" });
         });
@@ -680,7 +733,7 @@ python3 -m pytest tests/ -v</code></pre>
           const dest = document.getElementById(targetId);
           if (dest) {
             ev.preventDefault();
-            switchTab("guide", false);
+            switchTab(prefix, false);
             history.replaceState(null, "", "#" + targetId);
             dest.scrollIntoView({ behavior: "smooth", block: "start" });
           }
@@ -707,11 +760,11 @@ python3 -m pytest tests/ -v</code></pre>
       });
     }
 
-    function filterHandbook() {
-      const query = document.getElementById("guide-search").value.trim().toLowerCase();
-      const article = document.getElementById("guide-article");
+    function filterDocReader(prefix) {
+      const query = document.getElementById(prefix + "-search").value.trim().toLowerCase();
+      const article = document.getElementById(prefix + "-article");
       const children = Array.from(article.children);
-      const countEl = document.getElementById("guide-search-count");
+      const countEl = document.getElementById(prefix + "-search-count");
       if (!query) {
         children.forEach(el => el.classList.remove("guide-match-hide"));
         countEl.textContent = "";
@@ -753,25 +806,31 @@ python3 -m pytest tests/ -v</code></pre>
     document.getElementById("ctrl-views").addEventListener("input", updateCTR);
     document.getElementById("treat-views").addEventListener("input", updateCTR);
     document.getElementById("tab-btn-dash").addEventListener("click", () => switchTab("dash", true));
-    document.getElementById("tab-btn-guide").addEventListener("click", () => switchTab("guide", true));
-    document.getElementById("guide-back-btn").addEventListener("click", () => { switchTab("dash", true); window.scrollTo({ top: 0, behavior: "smooth" }); });
-    document.getElementById("guide-print-btn").addEventListener("click", () => window.print());
-    document.getElementById("guide-search").addEventListener("input", filterHandbook);
-    document.getElementById("guide-clear-btn").addEventListener("click", () => {
-      document.getElementById("guide-search").value = "";
-      filterHandbook();
+    ["guide", "beyond"].forEach(prefix => {
+      document.getElementById("tab-btn-" + prefix).addEventListener("click", () => switchTab(prefix, true));
+      document.getElementById(prefix + "-back-btn").addEventListener("click", () => { switchTab("dash", true); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      document.getElementById(prefix + "-print-btn").addEventListener("click", () => window.print());
+      document.getElementById(prefix + "-search").addEventListener("input", () => filterDocReader(prefix));
+      document.getElementById(prefix + "-clear-btn").addEventListener("click", () => {
+        document.getElementById(prefix + "-search").value = "";
+        filterDocReader(prefix);
+      });
+      initDocReader(prefix);
     });
 
     updateBandit();
     updateCTR();
-    initHandbook();
 
     const initialHash = location.hash.slice(1);
-    if (initialHash === "guide" || (initialHash && document.getElementById("guide-article").querySelector("#" + CSS.escape(initialHash)))) {
-      switchTab("guide", false);
-      const anchor = document.getElementById(initialHash);
-      if (anchor && initialHash !== "guide") {
-        setTimeout(() => anchor.scrollIntoView({ behavior: "auto", block: "start" }), 40);
+    for (const prefix of ["beyond", "guide"]) {
+      const panelArticle = document.getElementById(prefix + "-article");
+      if (initialHash === prefix || (initialHash && panelArticle.querySelector("#" + CSS.escape(initialHash)))) {
+        switchTab(prefix, false);
+        const anchor = document.getElementById(initialHash);
+        if (anchor && initialHash !== prefix) {
+          setTimeout(() => anchor.scrollIntoView({ behavior: "auto", block: "start" }), 40);
+        }
+        break;
       }
     }
   </script>

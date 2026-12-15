@@ -315,18 +315,27 @@ def render_markdown_to_html(markdown_text: str) -> str:
     return "\n".join(blocks)
 
 
-def sync_guide_into_dashboard() -> Path:
-    """Embed rendered FIRST_PRINCIPLES_GUIDE.md directly into outputs/dashboard.html."""
-    guide_path = PROJECT_ROOT / "docs" / "FIRST_PRINCIPLES_GUIDE.md"
-    dashboard_path = PROJECT_ROOT / "outputs" / "dashboard.html"
-    guide_html = render_markdown_to_html(guide_path.read_text(encoding="utf-8"))
-    dashboard_text = dashboard_path.read_text(encoding="utf-8")
+def _sync_markdown_marker(dashboard_text: str, markdown_path: Path, marker_prefix: str) -> str:
+    """Replace `<!-- PREFIX_START -->...<!-- PREFIX_END -->` with rendered Markdown HTML."""
+    rendered = render_markdown_to_html(markdown_path.read_text(encoding="utf-8"))
+    start_tag, end_tag = f"<!-- {marker_prefix}_START -->", f"<!-- {marker_prefix}_END -->"
+    pattern = re.compile(rf"{re.escape(start_tag)}.*?{re.escape(end_tag)}", re.DOTALL)
+    if not pattern.search(dashboard_text):
+        raise ValueError(f"Missing {start_tag} / {end_tag} markers in outputs/dashboard.html")
+    replacement = f"{start_tag}\n{rendered}\n        {end_tag}"
+    return pattern.sub(lambda _: replacement, dashboard_text, count=1)
 
-    marker_pattern = re.compile(r"<!-- GUIDE_HTML_START -->.*?<!-- GUIDE_HTML_END -->", re.DOTALL)
-    replacement = f"<!-- GUIDE_HTML_START -->\n{guide_html}\n        <!-- GUIDE_HTML_END -->"
-    if not marker_pattern.search(dashboard_text):
-        raise ValueError("Missing GUIDE_HTML_START / GUIDE_HTML_END markers in outputs/dashboard.html")
-    dashboard_path.write_text(marker_pattern.sub(lambda _: replacement, dashboard_text, count=1), encoding="utf-8")
+
+def sync_guide_into_dashboard() -> Path:
+    """Embed FIRST_PRINCIPLES_GUIDE.md and ASSIGNMENT_COVERAGE_AND_BEYOND.md into dashboard.html."""
+    dashboard_path = PROJECT_ROOT / "outputs" / "dashboard.html"
+    dashboard_text = dashboard_path.read_text(encoding="utf-8")
+    for doc_name, prefix in [
+        ("FIRST_PRINCIPLES_GUIDE.md", "GUIDE_HTML"),
+        ("ASSIGNMENT_COVERAGE_AND_BEYOND.md", "BEYOND_HTML"),
+    ]:
+        dashboard_text = _sync_markdown_marker(dashboard_text, PROJECT_ROOT / "docs" / doc_name, prefix)
+    dashboard_path.write_text(dashboard_text, encoding="utf-8")
     return dashboard_path
 
 

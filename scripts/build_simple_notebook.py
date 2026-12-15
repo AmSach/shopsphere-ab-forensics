@@ -65,7 +65,9 @@ def build_simple_notebook() -> Path:
             "tv = visitors[visitors['variant'] == 'treatment'].copy()\n"
             "tv['buy_now'] = (tv['cta'] == 'buy_now').astype(int)\n"
             "tv['group'] = np.where((tv['device'] == 'mobile') & (tv['browser'] == 'safari'), 'Mobile Safari', 'Other visitors')\n"
-            "print(f'Clicks: {len(control)} ctrl, {len(treatment)} treat | Crossover: {len(set(control.visitor_id) & set(treatment.visitor_id))}')"
+            "print(f'Clicks: {len(control)} ctrl, {len(treatment)} treat | Crossover: {len(set(control.visitor_id) & set(treatment.visitor_id))}')\n"
+            "print('Device balance:'); print(pd.crosstab(clicks['variant'], clicks['device']))\n"
+            "print('Browser mix (%):'); print((pd.crosstab([clicks['variant'], clicks['device']], clicks['browser'], normalize='index') * 100).round(1))"
         )
     )
 
@@ -110,6 +112,8 @@ def build_simple_notebook() -> Path:
             "print(ios.groupby('browser')['buy_now'].agg(['count', 'sum', lambda s: round(s.mean()*100, 2)]))\n"
             "_, ios_p = fisher_exact(pd.crosstab(ios['browser'], ios['cta']).loc[['safari', 'chrome'], ['buy_now', 'add_to_cart']].to_numpy())\n"
             "print(f'iPhone-only Fisher p-value: {ios_p:.4f}\\n')\n\n"
+            "print('Overall variant guardrails (Step 20):')\n"
+            "print(clicks.assign(ok=clicks['status'].between(200, 299)).groupby('variant').agg(requests=('request_id','count'), success_pct=('ok', lambda s: round(s.mean()*100, 2)), median_s=('request_time','median'), p95_s=('request_time', lambda s: s.quantile(0.95))).round(3))\n\n"
             "print('Server latency by button:')\n"
             "print(clicks.groupby(['variant', 'cta'])['request_time'].agg(requests='count', median_s='median', p95_s=lambda s: s.quantile(0.95), slow_gt_500ms=lambda s: int((s > 0.5).sum())).round(3))"
         )
