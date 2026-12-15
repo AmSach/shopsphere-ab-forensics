@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -10,7 +11,11 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy.stats import beta as beta_dist
+from sklearn.compose import ColumnTransformer
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from shopsphere_ab.analysis import run_all_checks
 from shopsphere_ab.parser import PROJECT_ROOT, ExperimentDatasets, load_experiment_datasets
@@ -325,6 +330,113 @@ def sync_guide_into_dashboard() -> Path:
     return dashboard_path
 
 
+def plot_ols_vs_logistic_and_all_models(
+    ds: ExperimentDatasets,
+    results: dict[str, Any],
+    out_dir: Path,
+) -> Path:
+    """Chart 7: OLS negative probability guesses vs Logistic S-curve + full model comparison."""
+    # Step 1: Compute out-of-fold predictions for OLS Linear Regression and Logistic Regression.
+    tv = ds.treatment_visitors.copy()
+    target = tv["is_buy_now"].astype(int).to_numpy()
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    cat_cols = ["device", "browser", "operating_system", "protocol"]
+    num_cols = ["ist_hour", "ist_dayofweek", "is_ipv6"]
+    features = tv[cat_cols + num_cols].copy()
+    features["is_ipv6"] = features["is_ipv6"].astype(int)
+    prep = ColumnTransformer([
+        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat_cols),
+        ("num", StandardScaler(), num_cols),
+    ])
+
+    ols_pct = cross_val_predict(Pipeline([("p", prep), ("r", LinearRegression())]), features, target, cv=cv) * 100.0
+    log_pct = cross_val_predict(
+        Pipeline([("p", prep), ("c", LogisticRegression(C=0.5, max_iter=1000))]),
+        features,
+        target,
+        cv=cv,
+        method="predict_proba",
+    )[:, 1] * 100.0
+
+    order = np.argsort(ols_pct)
+    ols_sorted = ols_pct[order]
+    log_sorted = log_pct[order]
+    neg_count = int((ols_sorted < 0.0).sum())
+    x_visitors = np.arange(len(ols_sorted))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.8), dpi=180)
+    fig.patch.set_facecolor(BG)
+
+    _style(ax1)
+    ax1.axhline(0.0, color=AMBER, ls="--", lw=1.4, label="0% Validity Floor (Impossible Below 0%)")
+    ax1.fill_between(
+        x_visitors[:neg_count],
+        ols_sorted[:neg_count],
+        0.0,
+        color=RED,
+        alpha=0.25,
+    )
+    ax1.plot(x_visitors, ols_sorted, color=RED, lw=1.8, label="OLS Linear Regression (straight line)")
+    ax1.plot(x_visitors, log_sorted, color=GREEN, lw=2.0, label="Logistic Regression (S-curve stays >= 0%)")
+    ax1.annotate(
+        f"{neg_count} negative guesses\n(min {ols_sorted[0]:.2f}%)",
+        xy=(neg_count // 2, float(ols_sorted[0])),
+        xytext=(550, -3.5),
+        color=TEXT,
+        fontsize=8.5,
+        fontweight="bold",
+        arrowprops={"arrowstyle": "->", "color": RED, "lw": 1.3},
+    )
+    ax1.set_ylim(-5.5, 22.0)
+    ax1.set_xlabel("4,200 Treatment Visitors (Sorted Lowest to Highest Guess)", color=MUTED)
+    ax1.set_ylabel("Predicted Buy Now Chance (%)", color=MUTED)
+    ax1.set_title("OLS Straight Line (< 0% Error) vs Logistic S-Curve", color=TEXT, fontweight="bold", loc="left")
+    ax1.legend(facecolor=CARD, edgecolor="#2a2f3a", labelcolor=TEXT, fontsize=8.2, loc="upper left")
+
+    # Step 2: Pull verified AUC scores from saved analysis + GPU results for the complete leaderboard.
+    gpu_path = PROJECT_ROOT / "outputs" / "gpu_training_results.json"
+    nn_path = PROJECT_ROOT / "outputs" / "bandits_and_nn_results.json"
+    gpu_map = {}
+    if gpu_path.exists():
+        gpu_data = json.loads(gpu_path.read_text(encoding="utf-8"))
+        gpu_map = {row["step"]: row["oof_roc_auc"] for row in gpu_data["track_1_classifier_hill_climb"]["hill_climb_ledger"]}
+    nn_auc = json.loads(nn_path.read_text(encoding="utf-8"))["simple_nn"]["oof_roc_auc"] if nn_path.exists() else 0.5636
+    ml = results["ml_and_leakage"]
+
+    rows = [
+        ("XGBoost + request_time (LEAKED)", ml["leaked_xgb_roc_auc"], RED),
+        ("PyTorch Neural Net (2-layer)", nn_auc, GREEN),
+        ("Logistic Regression (5-fold CV)", ml["pre_click_roc_auc"]["LogisticRegression"], GREEN),
+        ("Logistic Regression (Tuned GPU)", gpu_map.get("iter_1_rich_logreg_tuned", 0.5551), BLUE),
+        ("LightGBM Regularized", gpu_map.get("iter_4_lightgbm_regularized", 0.5544), BLUE),
+        ("Ensemble Blend (59% LogReg)", gpu_map.get("iter_6_ensemble_blend", 0.5525), BLUE),
+        ("PyTorch CUDA ResNet", gpu_map.get("iter_5_pytorch_cuda_resnet", 0.5490), BLUE),
+        ("XGBoost (5-fold CV)", ml["pre_click_roc_auc"]["XGBoost"], BLUE),
+        ("CatBoost Native Categoricals", gpu_map.get("iter_3_catboost_native_cat", 0.5334), BLUE),
+    ][::-1]
+
+    _style(ax2)
+    y_pos = np.arange(len(rows))
+    bar_colors = [r[2] for r in rows]
+    bar_vals = [r[1] for r in rows]
+    ax2.barh(y_pos, bar_vals, color=bar_colors, height=0.58)
+    ax2.axvline(0.50, color=AMBER, ls="--", lw=1.2, label="0.50 Coin Flip")
+    for idx, val in enumerate(bar_vals):
+        ax2.text(val + 0.008, idx, f"{val:.4f}", va="center", color=TEXT, fontsize=8.5, fontweight="bold")
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels([r[0] for r in rows], color=TEXT, fontsize=8.5)
+    ax2.set_xlim(0.45, 0.94)
+    ax2.set_xlabel("Out-of-Fold ROC-AUC (0.50 = Coin Flip)", color=MUTED)
+    ax2.set_title("Every Model Side-by-Side (Pre-Click vs Leaked)", color=TEXT, fontweight="bold", loc="left")
+    ax2.legend(facecolor=CARD, edgecolor="#2a2f3a", labelcolor=TEXT, fontsize=8.2, loc="lower right")
+
+    plt.tight_layout()
+    out = out_dir / "07_ols_vs_logistic_and_all_models.png"
+    plt.savefig(out, dpi=180, facecolor=BG)
+    plt.close(fig)
+    return out
+
+
 def generate_all_charts() -> list[Path]:
     ds = load_experiment_datasets()
     res = run_all_checks()
@@ -334,6 +446,7 @@ def generate_all_charts() -> list[Path]:
         plot_ios_and_shrinkage(res, out_dir),
         plot_server_speed(ds, res, out_dir),
         plot_ml_and_missing_views(res, out_dir),
+        plot_ols_vs_logistic_and_all_models(ds, res, out_dir),
     ]
     saved.append(sync_guide_into_dashboard())
     return saved

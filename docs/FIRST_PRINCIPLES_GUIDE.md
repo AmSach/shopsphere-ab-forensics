@@ -246,8 +246,8 @@ shopsphere-ab-forensics/
 
 ### 5.4 `src/shopsphere_ab/charts.py` and Saved Outputs
 
-- `src/shopsphere_ab/charts.py` regenerates the 3 core analysis figures (`01_causal_within_ios_and_eb_shrinkage.png`, `02_sre_endpoint_latency_forensics.png`, `04_ml_benchmark_leakage_and_denominator_bounds.png`) directly from `analysis.py`.
-- `outputs/` also retains the verified ChaosForce RTX 5070 artifacts (`outputs/gpu_training_results.json`, `outputs/grokking_and_bandit_results.json`, `03_bayesian_posterior_and_sequential_peeking.png`, `05_gpu_training_results.png`, `06_grokking_and_bandit_frontier.png`) served by the live Vercel dashboard.
+- `src/shopsphere_ab/charts.py` regenerates the 4 analysis figures (`01_causal_within_ios_and_eb_shrinkage.png`, `02_sre_endpoint_latency_forensics.png`, `04_ml_benchmark_leakage_and_denominator_bounds.png`, and `07_ols_vs_logistic_and_all_models.png`) and embeds `docs/FIRST_PRINCIPLES_GUIDE.md` into the second tab of `outputs/dashboard.html`.
+- `outputs/` also retains the verified ChaosForce RTX 5070 artifacts (`outputs/gpu_training_results.json`, `outputs/grokking_and_bandit_results.json`, `03_bayesian_posterior_and_sequential_peeking.png`, `05_gpu_training_results.png`, `06_grokking_and_bandit_frontier.png`) served by the live Vercel dashboard (`charts/01..07_*.png`).
 
 ---
 

@@ -78,3 +78,5 @@ def test_simple_nn_bandits_and_artifacts() -> None:
     assert 'id="tab-btn-guide"' in dashboard_html
     assert 'id="panel-guide"' in dashboard_html
     assert "Say out loud:" in dashboard_html
+    assert "07_ols_vs_logistic_and_all_models.png" in dashboard_html
+    assert (Path(PROJECT_ROOT) / "outputs" / "charts" / "07_ols_vs_logistic_and_all_models.png").exists()

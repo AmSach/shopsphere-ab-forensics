@@ -224,7 +224,7 @@
       background: #07090d;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 16px;
+      padding: 14px 68px 14px 16px;
       overflow-x: auto;
       max-width: 100%;
       margin: 12px 0;
@@ -357,28 +357,39 @@
 
   <section class="gallery">
     <div class="card">
-      <div class="chart-title">1. Same-Phone iOS Check &amp; Small-Group Adjustment</div>
+      <div class="chart-title">1. Same-Phone iOS Check &amp; Small-Group Shrinkage (Wilson CIs)</div>
       <img src="charts/01_causal_within_ios_and_eb_shrinkage.png" alt="iOS Safari vs Chrome and Empirical Bayes" />
+      <p class="kpi-note" style="margin-top:8px;">iOS Safari (14.93%) vs iOS Chrome (4.29%) with honest Wilson error bars, plus tiny noisy buckets pulled toward the 5% average.</p>
     </div>
     <div class="card">
       <div class="chart-title">2. Buy Now Server Speed &amp; Slow-Request Spikes</div>
       <img src="charts/02_sre_endpoint_latency_forensics.png" alt="Server latency and slow spikes" />
+      <p class="kpi-note" style="margin-top:8px;">Median latency per button (149ms Buy Now vs 77ms Add to Cart) and daily &gt;500ms slow spikes doubling (106 vs 53).</p>
     </div>
     <div class="card">
       <div class="chart-title">3. Bayesian Rate Range &amp; Daily p-value</div>
       <img src="charts/03_bayesian_posterior_and_sequential_peeking.png" alt="Bayesian posterior and peeking" />
+      <p class="kpi-note" style="margin-top:8px;">95% Bayesian credibility interval (+5.16 to +17.25 pp) and day-by-day Fisher p-value stability across all 14 days.</p>
     </div>
     <div class="card">
-      <div class="chart-title">4. Model Comparison, Leakage Trap &amp; Missing Views</div>
+      <div class="chart-title">4. Honest ML vs Leaking Server Speed &amp; Missing Views</div>
       <img src="charts/04_ml_benchmark_leakage_and_denominator_bounds.png" alt="ML benchmark and denominator bounds" />
+      <p class="kpi-note" style="margin-top:8px;">Pre-click LogReg (0.5625) vs XGBoost (0.5457) vs cheating with post-click speed (0.8630), plus the missing page-view lift grid.</p>
     </div>
     <div class="card">
-      <div class="chart-title">5. ChaosForce RTX 5070 Training &amp; Backprop Gradients</div>
+      <div class="chart-title">5. All GPU Models: LogReg, XGBoost, CatBoost, LightGBM, PyTorch ResNet, Bandits &amp; Ridge</div>
       <img src="charts/05_gpu_training_results.png" alt="RTX 5070 GPU training results" />
+      <p class="kpi-note" style="margin-top:8px;">Full RTX 5070 benchmark: 7 click classifiers, PyTorch gradient norms, live Bandit policy curves, and Ridge/XGBoost/CatBoost latency prediction.</p>
     </div>
     <div class="card">
-      <div class="chart-title">6. 1,200-Epoch Grokking Test &amp; Bandit Cost Frontier</div>
+      <div class="chart-title">6. 1,200-Epoch Grokking Stress Test &amp; Bandit Cost Frontier</div>
       <img src="charts/06_grokking_and_bandit_frontier.png" alt="Grokking test and bandit frontier" />
+      <p class="kpi-note" style="margin-top:8px;">Memorizing train noise to 0.9993 AUC while unseen clicks stay at 0.4805 (no grokking), and Thompson Sampling beating Static 100% by 5.3x at lambda=1.0.</p>
+    </div>
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="chart-title">7. OLS Straight Line (57 Negative Guesses) vs Logistic S-Curve &amp; Complete Model Comparison</div>
+      <img src="charts/07_ols_vs_logistic_and_all_models.png" alt="OLS negative guesses vs Logistic S-curve and all models compared" />
+      <p class="kpi-note" style="margin-top:8px;">Left: OLS Linear Regression drops below 0% on 57 visitors while Logistic Regression bends cleanly inside 0%-100%. Right: Every model hits the same ~0.56 ceiling unless cheating with post-click latency.</p>
     </div>
   </section>
   </div>
@@ -499,7 +510,7 @@
 <ol start="4"><li><strong><code>predict_server_latency(combined_clicks)</code> (<code>lines 99-128</code>):</strong> Predicts <code>log1p(request_time)</code> across <code>10,000</code> requests using <code>Ridge</code> vs <code>XGBRegressor</code>.</li></ol>
 <hr />
 <h3 id="54-srcshopsphereabchartspy-and-saved-outputs">5.4 <code>src/shopsphere_ab/charts.py</code> and Saved Outputs</h3>
-<ul><li><code>src/shopsphere_ab/charts.py</code> regenerates the 3 core analysis figures (<code>01_causal_within_ios_and_eb_shrinkage.png</code>, <code>02_sre_endpoint_latency_forensics.png</code>, <code>04_ml_benchmark_leakage_and_denominator_bounds.png</code>) directly from <code>analysis.py</code>.</li><li><code>outputs/</code> also retains the verified ChaosForce RTX 5070 artifacts (<code>outputs/gpu_training_results.json</code>, <code>outputs/grokking_and_bandit_results.json</code>, <code>03_bayesian_posterior_and_sequential_peeking.png</code>, <code>05_gpu_training_results.png</code>, <code>06_grokking_and_bandit_frontier.png</code>) served by the live Vercel dashboard.</li></ul>
+<ul><li><code>src/shopsphere_ab/charts.py</code> regenerates the 4 analysis figures (<code>01_causal_within_ios_and_eb_shrinkage.png</code>, <code>02_sre_endpoint_latency_forensics.png</code>, <code>04_ml_benchmark_leakage_and_denominator_bounds.png</code>, and <code>07_ols_vs_logistic_and_all_models.png</code>) and embeds <code>docs/FIRST_PRINCIPLES_GUIDE.md</code> into the second tab of <code>outputs/dashboard.html</code>.</li><li><code>outputs/</code> also retains the verified ChaosForce RTX 5070 artifacts (<code>outputs/gpu_training_results.json</code>, <code>outputs/grokking_and_bandit_results.json</code>, <code>03_bayesian_posterior_and_sequential_peeking.png</code>, <code>05_gpu_training_results.png</code>, <code>06_grokking_and_bandit_frontier.png</code>) served by the live Vercel dashboard (<code>charts/01..07_*.png</code>).</li></ul>
 <hr />
 <h3 id="55-outputsdashboardhtml-and-verceljson-live-website">5.5 <code>outputs/dashboard.html</code> and <code>vercel.json</code> (Live Website)</h3>
 <p>Hosted live at <strong>https://shopsphereforensics.vercel.app</strong>:</p>
